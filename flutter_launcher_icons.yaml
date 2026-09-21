@@ -1,0 +1,6 @@
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/img/nebula-icon-foreground.png"
+  adaptive_icon_background: "#1B1B1B"
+  adaptive_icon_foreground: "assets/img/nebula-icon-foreground.png"

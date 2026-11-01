@@ -16,20 +16,24 @@ class QuizScreen extends StatefulWidget {
 
 class _QuizScreenState extends State<QuizScreen> {
   final PageController _pageController = PageController();
-  final QuizScoreTracker _scoreTracker = QuizScoreTracker();
+  final List<QuizOption?> _selectedOptions =
+      List<QuizOption?>.filled(quizQuestions.length, null);
   int _currentIndex = 0;
   String? _selectedLabel;
+  bool _isSelecting = false;
   bool _isSubmitting = false;
 
   void _selectOption(QuizOption option) async {
-    if (_isSubmitting) return;
+    if (_isSubmitting || _isSelecting) return;
 
-    setState(() => _selectedLabel = option.label);
-
-    final currentQuestion = quizQuestions[_currentIndex];
-    _scoreTracker.addOption(currentQuestion, option);
+    setState(() {
+      _selectedLabel = option.label;
+      _selectedOptions[_currentIndex] = option;
+      _isSelecting = true;
+    });
 
     await Future.delayed(const Duration(milliseconds: 200));
+    if (!mounted) return;
 
     if (_currentIndex < quizQuestions.length - 1) {
       setState(() => _selectedLabel = null);
@@ -38,13 +42,23 @@ class _QuizScreenState extends State<QuizScreen> {
         curve: Curves.easeInOut,
       );
     } else {
-      setState(() => _isSubmitting = true);
+      setState(() {
+        _isSelecting = false;
+        _isSubmitting = true;
+      });
 
       try {
         final token = await AuthStorage.getToken();
+        final scoreTracker = QuizScoreTracker();
+        for (var index = 0; index < quizQuestions.length; index++) {
+          final selectedOption = _selectedOptions[index];
+          if (selectedOption != null) {
+            scoreTracker.addOption(quizQuestions[index], selectedOption);
+          }
+        }
         await ApiService.submitQuizResult(
           userToken: token ?? '',
-          scoreTracker: _scoreTracker,
+          scoreTracker: scoreTracker,
         );
 
         if (mounted) {
@@ -54,7 +68,7 @@ class _QuizScreenState extends State<QuizScreen> {
           );
         }
       } catch (e) {
-        setState(() => _isSubmitting = false);
+        if (mounted) setState(() => _isSubmitting = false);
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Erro ao enviar respostas. Tente novamente.')),
@@ -62,6 +76,24 @@ class _QuizScreenState extends State<QuizScreen> {
         }
       }
     }
+  }
+
+  void _goToPreviousStep() {
+    if (_isSubmitting || _isSelecting) return;
+
+    if (_currentIndex == 0) {
+      Navigator.maybePop(context);
+      return;
+    }
+
+    final previousIndex = _currentIndex - 1;
+    setState(() {
+      _selectedLabel = _selectedOptions[previousIndex]?.label;
+    });
+    _pageController.previousPage(
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
   }
 
   @override
@@ -77,14 +109,24 @@ class _QuizScreenState extends State<QuizScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            const SizedBox(height: 24),
+            const SizedBox(height: 12),
+            _buildBackButton(),
+            const SizedBox(height: 12),
             _buildProgressIndicator(),
+            const SizedBox(height: 12),
+            _buildStepLabels(),
             Expanded(
               child: PageView.builder(
                 controller: _pageController,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: quizQuestions.length,
-                onPageChanged: (index) => setState(() => _currentIndex = index),
+                onPageChanged: (index) {
+                  setState(() {
+                    _currentIndex = index;
+                    _selectedLabel = _selectedOptions[index]?.label;
+                    _isSelecting = false;
+                  });
+                },
                 itemBuilder: (context, index) {
                   return _buildQuestionPage(quizQuestions[index]);
                 },
@@ -118,6 +160,51 @@ class _QuizScreenState extends State<QuizScreen> {
             ),
           );
         }),
+      ),
+    );
+  }
+
+  Widget _buildBackButton() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: IconButton(
+          onPressed: _isSubmitting || _isSelecting ? null : _goToPreviousStep,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+          alignment: Alignment.centerLeft,
+          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+          color: Styles.whitePrimary,
+          tooltip: 'Voltar',
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStepLabels() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              'Etapa ${_currentIndex + 1} de ${quizQuestions.length} - Análise de Perfil',
+              style: GoogleFonts.poppins(
+                color: Styles.purplePrimary,
+                fontSize: 12,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Text(
+            'Em análise',
+            style: GoogleFonts.poppins(
+              color: Styles.graySecondary,
+              fontSize: 12,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -1,17 +1,65 @@
+import 'dart:async';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import './screens/login_screen.dart';
 import './screens/splash_screen.dart';
+import './services/notes_store.dart';
+import './services/profile_store.dart';
 
-void main() {
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp();
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  StreamSubscription<User?>? _authSubscription;
+  bool _wasSignedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _wasSignedIn = FirebaseAuth.instance.currentUser != null;
+    _authSubscription =
+        FirebaseAuth.instance.authStateChanges().listen(_onAuthChanged);
+  }
+
+  @override
+  void dispose() {
+    _authSubscription?.cancel();
+    super.dispose();
+  }
+
+  void _onAuthChanged(User? user) {
+    final signedIn = user != null;
+
+    if (_wasSignedIn && !signedIn) {
+      ProfileStore.instance.reset();
+      NotesStore.instance.reset();
+      navigatorKey.currentState?.pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const LoginScreen()),
+        (route) => false,
+      );
+    }
+
+    _wasSignedIn = signedIn;
+  }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      home: SplashScreen()
+      navigatorKey: navigatorKey,
+      home: const SplashScreen(),
     );
   }
 }

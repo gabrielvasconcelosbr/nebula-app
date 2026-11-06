@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../styles.dart';
+import '../widgets/back_icon.dart';
 import '../models/quiz_models.dart';
 import '../data/quiz_questions.dart';
-import '../services/api_service.dart';
-import '../services/auth_storage.dart';
+import '../services/quiz_storage.dart';
 import 'home_screen.dart';
 
 class QuizScreen extends StatefulWidget {
@@ -23,8 +23,10 @@ class _QuizScreenState extends State<QuizScreen> {
   bool _isSelecting = false;
   bool _isSubmitting = false;
 
+  bool get _isBusy => _isSubmitting || _isSelecting;
+
   void _selectOption(QuizOption option) async {
-    if (_isSubmitting || _isSelecting) return;
+    if (_isBusy) return;
 
     setState(() {
       _selectedLabel = option.label;
@@ -42,44 +44,48 @@ class _QuizScreenState extends State<QuizScreen> {
         curve: Curves.easeInOut,
       );
     } else {
-      setState(() {
-        _isSelecting = false;
-        _isSubmitting = true;
-      });
-
-      try {
-        final token = await AuthStorage.getToken();
-        final scoreTracker = QuizScoreTracker();
-        for (var index = 0; index < quizQuestions.length; index++) {
-          final selectedOption = _selectedOptions[index];
-          if (selectedOption != null) {
-            scoreTracker.addOption(quizQuestions[index], selectedOption);
-          }
-        }
-        await ApiService.submitQuizResult(
-          userToken: token ?? '',
-          scoreTracker: scoreTracker,
-        );
-
-        if (mounted) {
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (context) => const HomeScreen()),
-          );
-        }
-      } catch (e) {
-        if (mounted) setState(() => _isSubmitting = false);
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Erro ao enviar respostas. Tente novamente.')),
-          );
-        }
-      }
+      await _finishQuiz();
     }
   }
 
+  Future<void> _finishQuiz() async {
+    setState(() {
+      _isSelecting = false;
+      _isSubmitting = true;
+    });
+
+    final scoreTracker = QuizScoreTracker();
+    for (var index = 0; index < quizQuestions.length; index++) {
+      final selectedOption = _selectedOptions[index];
+      if (selectedOption != null) {
+        scoreTracker.addOption(quizQuestions[index], selectedOption);
+      }
+    }
+
+    try {
+      await QuizStorage.save(QuizResult.fromTracker(scoreTracker));
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _isSubmitting = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Não foi possível salvar suas respostas. Tente novamente.'),
+        ),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
+      (route) => false,
+    );
+  }
+
   void _goToPreviousStep() {
-    if (_isSubmitting || _isSelecting) return;
+    if (_isBusy) return;
 
     if (_currentIndex == 0) {
       Navigator.maybePop(context);
@@ -104,40 +110,46 @@ class _QuizScreenState extends State<QuizScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Styles.bgBlack,
-      body: SafeArea(
-        child: Column(
-          children: [
-            const SizedBox(height: 12),
-            _buildBackButton(),
-            const SizedBox(height: 12),
-            _buildProgressIndicator(),
-            const SizedBox(height: 12),
-            _buildStepLabels(),
-            Expanded(
-              child: PageView.builder(
-                controller: _pageController,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: quizQuestions.length,
-                onPageChanged: (index) {
-                  setState(() {
-                    _currentIndex = index;
-                    _selectedLabel = _selectedOptions[index]?.label;
-                    _isSelecting = false;
-                  });
-                },
-                itemBuilder: (context, index) {
-                  return _buildQuestionPage(quizQuestions[index]);
-                },
+    return PopScope(
+      canPop: _currentIndex == 0 && !_isBusy,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) _goToPreviousStep();
+      },
+      child: Scaffold(
+        backgroundColor: Styles.bgBlack,
+        body: SafeArea(
+          child: Column(
+            children: [
+              const SizedBox(height: 12),
+              _buildBackButton(),
+              const SizedBox(height: 12),
+              _buildProgressIndicator(),
+              const SizedBox(height: 12),
+              _buildStepLabels(),
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: quizQuestions.length,
+                  onPageChanged: (index) {
+                    setState(() {
+                      _currentIndex = index;
+                      _selectedLabel = _selectedOptions[index]?.label;
+                      _isSelecting = false;
+                    });
+                  },
+                  itemBuilder: (context, index) {
+                    return _buildQuestionPage(quizQuestions[index]);
+                  },
+                ),
               ),
-            ),
-            if (_isSubmitting)
-              const Padding(
-                padding: EdgeInsets.only(bottom: 24),
-                child: CircularProgressIndicator(),
-              ),
-          ],
+              if (_isSubmitting)
+                const Padding(
+                  padding: EdgeInsets.only(bottom: 24),
+                  child: CircularProgressIndicator(),
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -169,14 +181,20 @@ class _QuizScreenState extends State<QuizScreen> {
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: IconButton(
-          onPressed: _isSubmitting || _isSelecting ? null : _goToPreviousStep,
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints.tightFor(width: 32, height: 32),
-          alignment: Alignment.centerLeft,
-          icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
-          color: Styles.whitePrimary,
-          tooltip: 'Voltar',
+        child: Visibility(
+          visible: _currentIndex > 0,
+          maintainSize: true,
+          maintainAnimation: true,
+          maintainState: true,
+          child: IconButton(
+            onPressed: _isBusy ? null : _goToPreviousStep,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 32, height: 32),
+            alignment: Alignment.centerLeft,
+            icon: const BackIcon(size: 18),
+            color: Styles.whitePrimary,
+            tooltip: 'Voltar',
+          ),
         ),
       ),
     );
@@ -210,50 +228,59 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _buildQuestionPage(QuizQuestion question) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          SizedBox(
-            width: 160,
-            height: 140,
-            child: Center(
-              child: Image.asset(
-                question.imagePath,
-                width: 160 * question.imageScale,
-                height: 140 * question.imageScale,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Container(
-                  width: 140,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                SizedBox(
+                  width: 160,
                   height: 140,
-                  decoration: BoxDecoration(
-                    color: Styles.purplePrimary,
-                    borderRadius: BorderRadius.circular(70),
+                  child: Center(
+                    child: Image.asset(
+                      question.imagePath,
+                      width: 160 * question.imageScale,
+                      height: 140 * question.imageScale,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, _, _) => Container(
+                        width: 140,
+                        height: 140,
+                        decoration: BoxDecoration(
+                          color: Styles.purplePrimary,
+                          borderRadius: BorderRadius.circular(70),
+                        ),
+                        child: const Icon(Icons.search, color: Colors.white, size: 60),
+                      ),
+                    ),
                   ),
-                  child: const Icon(Icons.search, color: Colors.white, size: 60),
                 ),
-              ),
+                const SizedBox(height: 32),
+                Text(
+                  question.question,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    color: Styles.whitePrimary,
+                    fontSize: 22,
+                    fontWeight: FontWeight.w300,
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 40),
+                ...question.options.map(
+                  (option) => Padding(
+                    padding: const EdgeInsets.only(bottom: 16),
+                    child: _buildOptionButton(option),
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 32),
-          Text(
-            question.question,
-            textAlign: TextAlign.center,
-            style: GoogleFonts.poppins(
-              color: Styles.whitePrimary,
-              fontSize: 22,
-              fontWeight: FontWeight.w300,
-              height: 1.3,
-            ),
-          ),
-          const SizedBox(height: 40),
-          ...question.options.map((option) => Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: _buildOptionButton(option),
-              )),
-        ],
-      ),
+        );
+      },
     );
   }
 

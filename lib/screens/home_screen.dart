@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../styles.dart';
+import '../widgets/app_bottom_nav.dart';
+import '../widgets/user_avatar.dart';
+import '../services/profile_store.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,7 +26,8 @@ class _HomeScreenState extends State<HomeScreen> {
               const SizedBox(height: 16),
               _buildHeader(),
               const SizedBox(height: 24),
-              _buildGreetingAndPanel(),
+              _buildGreeting(),
+              const SizedBox(height: 24),
               Divider(
                 color: Styles.grayDark.withValues(alpha: 0.2),
                 thickness: 1,
@@ -38,6 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: "Conteúdos recomendados para hoje",
                 colors: [Styles.purplePrimary, Styles.purpleLight],
                 imagePath: './assets/img/puzzle-icon.png',
+                imageScale: 1.6,
                 onTap: () {},
               ),
               const SizedBox(height: 16),
@@ -47,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: "Continue seu percurso de aprendizagem",
                 colors: [Styles.purpleDark, Styles.purpleDark2],
                 imagePath: './assets/img/trekking-icon.png',
+                imageScale: 0.9,
                 onTap: () {},
               ),
               const SizedBox(height: 16),
@@ -56,147 +62,76 @@ class _HomeScreenState extends State<HomeScreen> {
                 subtitle: "Desenvolva competências essenciais",
                 colors: const [Color(0xFFF5A623), Color(0xFFE8823C)],
                 imagePath: './assets/img/brain-icon.png',
+                imageScale: 1.05,
                 onTap: () {},
               ),
-              const SizedBox(height: 100),
+              const SizedBox(height: 24),
             ],
           ),
         ),
       ),
-      bottomNavigationBar: _buildBottomNavBar(),
+      bottomNavigationBar: const AppBottomNav(currentIndex: 0),
     );
+  }
+
+  void _openProfile() {
+    navigateToTab(context, 3);
   }
 
   Widget _buildHeader() {
     return Row(
       children: [
-        CircleAvatar(
-          radius: 20,
-          backgroundColor: Styles.grayDark,
-          backgroundImage: const AssetImage('./assets/img/icon-placeholder.png'),
+        GestureDetector(
+          onTap: _openProfile,
+          child: const CurrentUserAvatar(size: 40),
         ),
         const SizedBox(width: 12),
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Olá, David!",
-              style: GoogleFonts.poppins(
-                color: Styles.whitePrimary,
-                fontSize: 14,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            Text(
-              "Ver perfil",
-              style: GoogleFonts.poppins(
-                color: Styles.grayDark,
-                fontSize: 11,
-              ),
-            ),
-          ],
+        Expanded(
+          child: ListenableBuilder(
+            listenable: ProfileStore.instance,
+            builder: (context, child) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Olá, ${ProfileStore.instance.firstName}!",
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.poppins(
+                      color: Styles.whitePrimary,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: _openProfile,
+                    child: Text(
+                      "Ver perfil",
+                      style: GoogleFonts.poppins(
+                        color: Styles.grayDark,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ],
     );
   }
 
-  Widget _buildGreetingAndPanel() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Text(
-            "O que você vai estudar hoje?",
-            style: GoogleFonts.poppins(
-              color: Styles.whitePrimary,
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Transform.translate(
-          offset: const Offset(0, -60),
-          child: Container(
-            width: 140,
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              color: Styles.bgGray,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: Styles.purplePrimary,
-                width: 0.6,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Text(
-                  "Painel Diário",
-                  style: GoogleFonts.poppins(
-                    color: Styles.whitePrimary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                Text(
-                  "Resumo do seu dia",
-                  style: GoogleFonts.poppins(
-                    color: Styles.grayDark,
-                    fontSize: 10,
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Container(
-                  height: 10,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(4),
-                    gradient: const LinearGradient(
-                      colors: [Styles.purplePrimary, Styles.purpleLight],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Text(
-                        "30min",
-                        style: GoogleFonts.poppins(
-                          color: Styles.whitePrimary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const Icon(Icons.access_time, color: Styles.whitePrimary, size: 16),
-                  ],
-                ),
-                const SizedBox(height: 6),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.end,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      child: Text(
-                        "Motivado",
-                        style: GoogleFonts.poppins(
-                          color: Styles.whitePrimary,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                    const Icon(Icons.emoji_emotions_outlined, color: Styles.whitePrimary, size: 16),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+  Widget _buildGreeting() {
+    return Text(
+      "O que você vai\nestudar hoje?",
+      style: GoogleFonts.poppins(
+        color: Styles.whitePrimary,
+        fontSize: 24,
+        fontWeight: FontWeight.w600,
+        height: 1.3,
+      ),
     );
   }
 
@@ -227,6 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required List<Color> colors,
     required String imagePath,
     required VoidCallback onTap,
+    double imageScale = 1.0,
   }) {
     return Container(
       width: double.infinity,
@@ -251,13 +187,16 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Center(
                   child: Opacity(
                     opacity: 1,
-                    child: Image.asset(
-                      imagePath,
-                      height: 130,
-                      errorBuilder: (_, __, ___) => Icon(
-                        Icons.auto_awesome_outlined,
-                        size: 110,
-                        color: Colors.white.withOpacity(0.8),
+                    child: Transform.scale(
+                      scale: imageScale,
+                      child: Image.asset(
+                        imagePath,
+                        height: 130,
+                        errorBuilder: (_, _, _) => Icon(
+                          Icons.auto_awesome_outlined,
+                          size: 110,
+                          color: Colors.white.withValues(alpha: 0.8),
+                        ),
                       ),
                     ),
                   ),
@@ -290,36 +229,6 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _buildBottomNavBar() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-      child: Container(
-          decoration: BoxDecoration(
-          color: Styles.bgGray,
-          borderRadius: BorderRadius.circular(32),
-        ),
-        height: 64,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            _buildNavIcon(Icons.home, isActive: true),
-            _buildNavIcon(Icons.search, isActive: false),
-            _buildNavIcon(Icons.hexagon_outlined, isActive: false),
-            _buildNavIcon(Icons.person_outline, isActive: false),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildNavIcon(IconData icon, {required bool isActive}) {
-    return Icon(
-      icon,
-      color: isActive ? Styles.whitePrimary : Styles.grayDark,
-      size: 24,
     );
   }
 }

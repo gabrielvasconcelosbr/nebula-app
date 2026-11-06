@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "431662651613",
+    "project_id": "nebula-f675b",
+    "storage_bucket": "nebula-f675b.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:431662651613:android:8cf6856d287e0a66b3e334",
+        "android_client_info": {
+          "package_name": "com.example.flutter101"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "431662651613-cl4bug593288el2lrcjuue18hid5t8cm.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.flutter101",
+            "certificate_hash": "cc1b30c7ee9879fe6c3aa36e51b2c9e31799f4b8"
+          }
+        },
+        {
+          "client_id": "431662651613-bqcrgq9tu178rbu5q2v1hpkq5b4tmjc0.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCCKRsjvECIgjE5j4JmGFihf2SEqFJbI7o"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "431662651613-bqcrgq9tu178rbu5q2v1hpkq5b4tmjc0.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

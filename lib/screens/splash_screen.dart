@@ -1,9 +1,10 @@
 import 'dart:async';
-import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../services/start_flow.dart';
 import '../styles.dart';
-import 'login_screen.dart';
+import '../widgets/nebula_title.dart';
+import '../widgets/splash_glow.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -14,68 +15,47 @@ class SplashScreen extends StatefulWidget {
 
 class _SplashScreenState extends State<SplashScreen>
     with SingleTickerProviderStateMixin {
-  static const String _finalText = "NEBULA";
-  static const String _chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ!@#%&*";
-  final Random _random = Random();
+  static const NebulaTitleAnimation _titleAnimation =
+      NebulaTitleAnimation.riseStagger;
+  static const Duration _glowDuration = Duration(milliseconds: 1500);
+  static const Duration _holdAfterGlow = Duration(milliseconds: 800);
 
-  late String _displayText;
-  Timer? _scrambleTimer;
-  int _revealedCount = 0;
+  late final AnimationController _glowController;
+  late final Animation<double> _glowOpacity;
 
-  late AnimationController _glowController;
-  late Animation<double> _glowOpacity;
+  Timer? _navigateTimer;
 
   @override
   void initState() {
     super.initState();
 
-    _displayText = _finalText;
-
     _glowController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      duration: _glowDuration,
     );
-    _glowOpacity = CurvedAnimation(parent: _glowController, curve: Curves.easeOut);
+    _glowOpacity = CurvedAnimation(
+      parent: _glowController,
+      curve: Curves.easeOut,
+    );
 
-    _startScrambleEffect();
+    _glowController.addStatusListener((status) {
+      if (status != AnimationStatus.completed) return;
 
-    Timer(const Duration(seconds: 10), () {
-      if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const LoginScreen()),
-        );
-      }
+      _navigateTimer = Timer(_holdAfterGlow, () {
+        if (!mounted) return;
+        StartFlow.go(context);
+      });
     });
   }
 
-  void _startScrambleEffect() {
-    int tick = 0;
-    const totalTicks = 18;
-
-    _scrambleTimer = Timer.periodic(const Duration(milliseconds: 60), (timer) {
-      tick++;
-
-      _revealedCount = ((tick / totalTicks) * _finalText.length).floor();
-      if (_revealedCount > _finalText.length) _revealedCount = _finalText.length;
-
-      setState(() {
-        _displayText = List.generate(_finalText.length, (i) {
-          if (i < _revealedCount) return _finalText[i];
-          return _chars[_random.nextInt(_chars.length)];
-        }).join();
-      });
-
-      if (tick >= totalTicks) {
-        timer.cancel();
-        setState(() => _displayText = _finalText);
-        _glowController.forward();
-      }
-    });
+  void _onTitleCompleted() {
+    if (!mounted) return;
+    _glowController.forward();
   }
 
   @override
   void dispose() {
-    _scrambleTimer?.cancel();
+    _navigateTimer?.cancel();
     _glowController.dispose();
     super.dispose();
   }
@@ -87,45 +67,27 @@ class _SplashScreenState extends State<SplashScreen>
       body: Stack(
         children: [
           Positioned(
-            bottom: 0,
             left: 0,
             right: 0,
+            bottom: 0,
             child: FadeTransition(
               opacity: _glowOpacity,
-              child: Container(
-                height: MediaQuery.of(context).size.height * 0.55,
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0, 1.6),
-                    radius: 1.1,
-                    colors: [
-                      const Color(0xFF6C7CE8).withValues(alpha: 0.9),
-                      Styles.bgBlack.withValues(alpha: 0.0),
-                    ],
-                    stops: const [0.0, 1.0],
-                  ),
-                ),
-              ),
+              child: const SplashGlow(),
             ),
           ),
           Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text(
-                  _displayText,
-                  style: GoogleFonts.unbounded(
-                    color: Styles.whitePrimary,
-                    fontSize: 34,
-                    fontWeight: FontWeight.w400,
-                    letterSpacing: 2,
-                  ),
+                NebulaTitle(
+                  animation: _titleAnimation,
+                  onCompleted: _onTitleCompleted,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "Estude no ritmo do seu tempo",
+                  'Estude no ritmo do seu tempo',
                   style: GoogleFonts.unbounded(
-                    color: Styles.whitePrimary,
+                    color: const Color(0xFFE9E9E9),
                     fontSize: 14,
                     fontWeight: FontWeight.w300,
                     letterSpacing: 1.2,

@@ -125,7 +125,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                     'Sair',
                     style: GoogleFonts.poppins(
                       color: Styles.whitePrimary,
-                      fontSize: 19,
+                      fontSize: 18,
                       fontWeight: FontWeight.w400,
                     ),
                   ),
@@ -138,7 +138,7 @@ class ProfileSettingsScreen extends StatelessWidget {
                   'Excluir conta',
                   style: GoogleFonts.poppins(
                     color: _danger,
-                    fontSize: 13,
+                    fontSize: 14,
                     fontWeight: FontWeight.w300,
                   ),
                 ),

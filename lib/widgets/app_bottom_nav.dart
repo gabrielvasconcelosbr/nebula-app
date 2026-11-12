@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import '../screens/home_screen.dart';
 import '../screens/profile_screen.dart';
+import '../screens/search_screen.dart';
+import '../screens/trails_screen.dart';
 import '../styles.dart';
 import 'asset_icon.dart';
 
 void navigateToTab(BuildContext context, int index) {
   final Widget? destination = switch (index) {
     0 => const HomeScreen(),
+    1 => const SearchScreen(),
+    2 => const TrailsScreen(),
     3 => const ProfileScreen(),
     _ => null,
   };

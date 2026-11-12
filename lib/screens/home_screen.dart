@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../styles.dart';
+import '../widgets/achievement_celebration.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/user_avatar.dart';
 import '../services/profile_store.dart';
+import 'current_trail_screen.dart';
+import 'daily_blocks_screen.dart';
+import 'soft_skills_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +17,14 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) AchievementCelebration.showIfAny(context);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -43,7 +55,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 colors: [Styles.purplePrimary, Styles.purpleLight],
                 imagePath: './assets/img/puzzle-icon.png',
                 imageScale: 1.6,
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => DailyBlocksScreen()),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               _buildNavCard(
@@ -53,7 +70,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 colors: [Styles.purpleDark, Styles.purpleDark2],
                 imagePath: './assets/img/trekking-icon.png',
                 imageScale: 0.9,
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => CurrentTrailScreen()),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               _buildNavCard(
@@ -63,7 +85,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 colors: const [Color(0xFFF5A623), Color(0xFFE8823C)],
                 imagePath: './assets/img/brain-icon.png',
                 imageScale: 1.05,
-                onTap: () {},
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => SoftSkillsScreen()),
+                  );
+                },
               ),
               const SizedBox(height: 24),
             ],
@@ -143,6 +170,8 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(
+        readOnly: true,
+        onTap: () => navigateToTab(context, 1),
         style: GoogleFonts.poppins(color: Styles.whitePrimary, fontSize: 13),
           decoration: InputDecoration(
           prefixIcon: const Icon(Icons.search, color: Styles.grayDark, size: 20),

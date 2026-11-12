@@ -4,8 +4,11 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import './screens/login_screen.dart';
 import './screens/splash_screen.dart';
+import './services/daily_blocks_store.dart';
 import './services/notes_store.dart';
 import './services/profile_store.dart';
+import './services/soft_skill_store.dart';
+import './services/trail_progress_store.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -46,6 +49,9 @@ class _MyAppState extends State<MyApp> {
     if (_wasSignedIn && !signedIn) {
       ProfileStore.instance.reset();
       NotesStore.instance.reset();
+      TrailProgressStore.instance.reset();
+      SoftSkillStore.instance.reset();
+      DailyBlocksStore.instance.reset();
       navigatorKey.currentState?.pushAndRemoveUntil(
         MaterialPageRoute(builder: (context) => const LoginScreen()),
         (route) => false,

@@ -5,7 +5,10 @@ import '../services/achievement_service.dart';
 import '../services/auth_service.dart';
 import '../services/notes_store.dart';
 import '../services/profile_store.dart';
+import '../services/daily_blocks_store.dart';
 import '../services/quiz_storage.dart';
+import '../services/soft_skill_store.dart';
+import '../services/trail_progress_store.dart';
 import '../styles.dart';
 import '../widgets/back_icon.dart';
 
@@ -63,6 +66,9 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
       await QuizStorage.clearFor(uid);
       await NotesStore.instance.deleteLocalData(uid);
       await AchievementService.clearFor(uid);
+      await TrailProgressStore.instance.deleteLocalData(uid);
+      await SoftSkillStore.instance.deleteLocalData(uid);
+      await DailyBlocksStore.instance.deleteLocalData(uid);
     } on FirebaseAuthException catch (e) {
       if (e.code == 'wrong-password' || e.code == 'invalid-credential') {
         _showMessage('Senha incorreta.');

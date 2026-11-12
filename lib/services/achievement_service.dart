@@ -1,7 +1,9 @@
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/achievement.dart';
 import 'auth_service.dart';
+import 'daily_blocks_store.dart';
 import 'quiz_storage.dart';
+import 'trail_progress_store.dart';
 
 class AchievementService {
   static const List<Achievement> all = [
@@ -27,18 +29,36 @@ class AchievementService {
     ),
   ];
 
+  static const int focusStreakDays = 3;
+  static const int explorerTrails = 3;
+
   static String _seenKeyFor(String uid) => 'achievements_seen_$uid';
 
   static String get _uid => AuthService.currentUser?.uid ?? 'guest';
 
+  static Set<String> idsFor({
+    required bool hasQuiz,
+    required int startedTrails,
+    required int bestStreak,
+  }) {
+    return {
+      if (hasQuiz) 'metas',
+      if (startedTrails >= explorerTrails) 'explorador',
+      if (bestStreak >= focusStreakDays) 'foco',
+    };
+  }
+
   static Future<Set<String>> unlockedIds() async {
-    final ids = <String>{};
+    final hasQuiz = await QuizStorage.hasResult();
 
-    if (await QuizStorage.hasResult()) {
-      ids.add('metas');
-    }
+    await TrailProgressStore.instance.ensureLoaded();
+    await DailyBlocksStore.instance.ensureLoaded();
 
-    return ids;
+    return idsFor(
+      hasQuiz: hasQuiz,
+      startedTrails: TrailProgressStore.instance.startedCount,
+      bestStreak: DailyBlocksStore.instance.bestStreak,
+    );
   }
 
   static Future<Set<String>> _seenIds(SharedPreferences prefs) async {

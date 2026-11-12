@@ -46,19 +46,23 @@ final List<QuizQuestion> quizQuestions = [
   QuizQuestion(
     question: "Quanto tempo tens\ndiariamente pra estudar?",
     imagePath: 'assets/img/home-illustration.png',
+    isTimeQuestion: true,
     imageScale: 1.1,
     options: const [
       QuizOption(
         label: "30 minutos",
         weights: {ContentTrack.softSkills: 1},
+        minutes: 30,
       ),
       QuizOption(
         label: "1 hora",
         weights: {ContentTrack.frontend: 1, ContentTrack.backend: 1},
+        minutes: 60,
       ),
       QuizOption(
         label: "2 horas ou mais",
         weights: {ContentTrack.backend: 2, ContentTrack.uxui: 1},
+        minutes: 120,
       ),
     ],
   ),

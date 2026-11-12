@@ -4,11 +4,15 @@ import 'package:google_fonts/google_fonts.dart';
 import '../models/achievement.dart';
 import '../models/note.dart';
 import '../services/achievement_service.dart';
+import '../services/daily_blocks_store.dart';
+import '../services/daily_plan.dart';
 import '../services/notes_store.dart';
+import '../services/xp_level.dart';
 import '../styles.dart';
 import '../widgets/achievement_celebration.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/profile_header.dart';
+import '../widgets/streak_week.dart';
 import 'note_editor_screen.dart';
 import 'profile_settings_screen.dart';
 
@@ -21,10 +25,6 @@ class ProfileScreen extends StatefulWidget {
 
 class _ProfileScreenState extends State<ProfileScreen> {
   static const List<String> _tabs = ['Nível Atual', 'Conquistas', 'Anotações'];
-  static const int _level = 1;
-  static const int _xp = 30;
-  static const int _xpToNextLevel = 100;
-  static const int _streakDays = 3;
   static const double _ringSize = 104;
   static const double _ringStroke = 6;
 
@@ -35,6 +35,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void initState() {
     super.initState();
     NotesStore.instance.ensureLoaded();
+    DailyBlocksStore.instance.ensureLoaded();
     _loadProgress();
   }
 
@@ -156,25 +157,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  List<bool> get _weekStudied {
-    final todayIndex = DateTime.now().weekday - 1;
-
-    return List.generate(7, (index) {
-      final daysAgo = todayIndex - index;
-      return daysAgo >= 0 && daysAgo < _streakDays;
-    });
-  }
-
-  String get _streakLabel {
-    if (_streakDays <= 0) return 'Estude hoje para começar';
-    if (_streakDays == 1) return '1 dia seguido';
-    return '$_streakDays dias seguidos';
-  }
-
   Widget _buildLevelTab() {
-    final progress = (_xp / _xpToNextLevel).clamp(0.0, 1.0).toDouble();
-    final xpMissing = (_xpToNextLevel - _xp).clamp(0, _xpToNextLevel).toInt();
-    final week = _weekStudied;
+    return ListenableBuilder(
+      listenable: DailyBlocksStore.instance,
+      builder: (context, child) {
+        return _buildLevelContent(DailyBlocksStore.instance.level);
+      },
+    );
+  }
+
+  Widget _buildLevelContent(LevelProgress level) {
+    final progress = level.fraction.clamp(0.0, 1.0).toDouble();
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -189,7 +182,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _buildLevelRing(progress),
+                      _buildLevelRing(progress, level),
                       const SizedBox(width: 22),
                       Column(
                         mainAxisSize: MainAxisSize.min,
@@ -210,7 +203,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             textBaseline: TextBaseline.alphabetic,
                             children: [
                               Text(
-                                '$xpMissing XP',
+                                '${level.xpRemaining} XP',
                                 style: GoogleFonts.poppins(
                                   color: Styles.whitePrimary,
                                   fontSize: 21,
@@ -219,7 +212,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                'para o Nível ${_level + 1}',
+                                'para o Nível ${level.level + 1}',
                                 style: GoogleFonts.poppins(
                                   color: Styles.graySecondary,
                                   fontSize: 11,
@@ -229,23 +222,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ],
                           ),
                           const SizedBox(height: 14),
-                          Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (int i = 0; i < week.length; i++) ...[
-                                if (i > 0) const SizedBox(width: 8),
-                                _buildWeekDot(week[i]),
-                              ],
-                            ],
-                          ),
+                          const StreakWeek(dotSize: 10, gap: 8),
                           const SizedBox(height: 8),
-                          Text(
-                            _streakLabel,
-                            style: GoogleFonts.poppins(
-                              color: Styles.whitePrimary,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w400,
-                            ),
+                          ListenableBuilder(
+                            listenable: DailyBlocksStore.instance,
+                            builder: (context, child) {
+                              return Text(
+                                streakLabel(DailyBlocksStore.instance.streak),
+                                style: GoogleFonts.poppins(
+                                  color: Styles.whitePrimary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w400,
+                                ),
+                              );
+                            },
                           ),
                         ],
                       ),
@@ -260,7 +250,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildLevelRing(double progress) {
+  Widget _buildLevelRing(double progress, LevelProgress level) {
     return SizedBox(
       width: _ringSize,
       height: _ringSize,
@@ -282,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Nível $_level',
+                'Nível ${level.level}',
                 style: GoogleFonts.poppins(
                   color: Styles.whitePrimary,
                   fontSize: 16,
@@ -290,7 +280,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               ),
               Text(
-                '$_xp XP',
+                '${level.xpIntoLevel} XP',
                 style: GoogleFonts.poppins(
                   color: Styles.graySecondary,
                   fontSize: 10,
@@ -300,18 +290,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildWeekDot(bool studied) {
-    return Container(
-      width: 10,
-      height: 10,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        color: studied ? Styles.purplePrimary : Colors.transparent,
-        border: studied ? null : Border.all(color: Styles.bgGray, width: 1.5),
       ),
     );
   }

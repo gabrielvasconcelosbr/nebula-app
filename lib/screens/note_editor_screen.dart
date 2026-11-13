@@ -4,6 +4,7 @@ import '../models/note.dart';
 import '../services/notes_store.dart';
 import '../styles.dart';
 import '../widgets/back_icon.dart';
+import '../widgets/gradient_action_button.dart';
 
 class NoteEditorScreen extends StatefulWidget {
   final Note? note;
@@ -22,12 +23,23 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
   void initState() {
     super.initState();
     _controller = TextEditingController(text: widget.note?.text ?? '');
+    _controller.addListener(() => setState(() {}));
   }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  bool get _canSave {
+    final text = _controller.text.trim();
+    final existing = widget.note;
+
+    if (text.isEmpty) return false;
+    if (existing == null) return true;
+
+    return text != existing.text.trim();
   }
 
   Future<void> _saveAndClose() async {
@@ -196,7 +208,7 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
               ),
               if (existing != null)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 16),
+                  padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
                     'Editada em ${existing.updatedLabel}',
                     style: GoogleFonts.poppins(
@@ -206,6 +218,14 @@ class _NoteEditorScreenState extends State<NoteEditorScreen> {
                     ),
                   ),
                 ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(24, 4, 24, 16),
+                child: GradientActionButton(
+                  label: existing == null ? 'Salvar' : 'Salvar alterações',
+                  showArrow: false,
+                  onPressed: _canSave ? _saveAndClose : null,
+                ),
+              ),
             ],
           ),
         ),

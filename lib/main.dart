@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import './screens/login_screen.dart';
 import './screens/splash_screen.dart';
 import './services/daily_blocks_store.dart';
@@ -12,8 +14,23 @@ import './services/trail_progress_store.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+void _registerFontLicenses() {
+  LicenseRegistry.addLicense(() async* {
+    const licenses = {
+      'Poppins': 'assets/google_fonts/OFL-Poppins.txt',
+      'Unbounded': 'assets/google_fonts/OFL-Unbounded.txt',
+    };
+
+    for (final entry in licenses.entries) {
+      final text = await rootBundle.loadString(entry.value);
+      yield LicenseEntryWithLineBreaks([entry.key], text);
+    }
+  });
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  _registerFontLicenses();
   await Firebase.initializeApp();
   runApp(const MyApp());
 }

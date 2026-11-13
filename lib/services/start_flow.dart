@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import '../screens/home_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/profile_setup_screen.dart';
-import '../screens/quiz_screen.dart';
+import '../screens/resume_upload_screen.dart';
 import '../screens/verify_email_screen.dart';
 import 'auth_service.dart';
 import 'profile_store.dart';
 import 'quiz_storage.dart';
+import 'resume_profile_storage.dart';
 
 class StartFlow {
   static Future<Widget> nextScreen() async {
@@ -22,8 +23,11 @@ class StartFlow {
       return const ProfileSetupScreen();
     }
 
-    if (!await QuizStorage.hasResult()) {
-      return const QuizScreen();
+    final personalized =
+        await QuizStorage.hasResult() || await ResumeProfileStorage.hasProfile();
+
+    if (!personalized) {
+      return const ResumeUploadScreen();
     }
 
     return const HomeScreen();

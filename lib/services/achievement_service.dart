@@ -3,6 +3,7 @@ import '../models/achievement.dart';
 import 'auth_service.dart';
 import 'daily_blocks_store.dart';
 import 'quiz_storage.dart';
+import 'resume_profile_storage.dart';
 import 'trail_progress_store.dart';
 
 class AchievementService {
@@ -37,25 +38,26 @@ class AchievementService {
   static String get _uid => AuthService.currentUser?.uid ?? 'guest';
 
   static Set<String> idsFor({
-    required bool hasQuiz,
+    required bool hasProfile,
     required int startedTrails,
     required int bestStreak,
   }) {
     return {
-      if (hasQuiz) 'metas',
+      if (hasProfile) 'metas',
       if (startedTrails >= explorerTrails) 'explorador',
       if (bestStreak >= focusStreakDays) 'foco',
     };
   }
 
   static Future<Set<String>> unlockedIds() async {
-    final hasQuiz = await QuizStorage.hasResult();
+    final hasProfile =
+        await QuizStorage.hasResult() || await ResumeProfileStorage.hasProfile();
 
     await TrailProgressStore.instance.ensureLoaded();
     await DailyBlocksStore.instance.ensureLoaded();
 
     return idsFor(
-      hasQuiz: hasQuiz,
+      hasProfile: hasProfile,
       startedTrails: TrailProgressStore.instance.startedCount,
       bestStreak: DailyBlocksStore.instance.bestStreak,
     );

@@ -1,9 +1,9 @@
 import 'package:flutter101/services/achievement_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-Set<String> ids({bool hasQuiz = false, int trails = 0, int streak = 0}) {
+Set<String> ids({bool hasProfile = false, int trails = 0, int streak = 0}) {
   return AchievementService.idsFor(
-    hasQuiz: hasQuiz,
+    hasProfile: hasProfile,
     startedTrails: trails,
     bestStreak: streak,
   );
@@ -15,8 +15,8 @@ void main() {
       expect(ids(), isEmpty);
     });
 
-    test('Metas libera com o quiz respondido', () {
-      expect(ids(hasQuiz: true), {'metas'});
+    test('Metas libera com o perfil definido', () {
+      expect(ids(hasProfile: true), {'metas'});
     });
 
     test('Explorador libera com 3 trilhas iniciadas', () {
@@ -32,7 +32,7 @@ void main() {
     });
 
     test('as três podem estar liberadas ao mesmo tempo', () {
-      expect(ids(hasQuiz: true, trails: 3, streak: 3), {'metas', 'explorador', 'foco'});
+      expect(ids(hasProfile: true, trails: 3, streak: 3), {'metas', 'explorador', 'foco'});
     });
 
     test('a descrição de Foco 100% bate com a regra', () {
@@ -44,7 +44,7 @@ void main() {
     test('toda conquista liberada existe na lista de conquistas', () {
       final all = AchievementService.all.map((item) => item.id).toSet();
 
-      expect(all.containsAll(ids(hasQuiz: true, trails: 3, streak: 3)), isTrue);
+      expect(all.containsAll(ids(hasProfile: true, trails: 3, streak: 3)), isTrue);
     });
   });
 }

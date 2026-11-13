@@ -55,7 +55,7 @@ const List<SoftSkill> softSkills = [
     title: 'Comunicação Corporativa',
     description:
         'A trilha de Comunicação Corporativa foi desenvolvida para capacitar o usuário a se expressar com clareza, profissionalismo e impacto nos ambientes de trabalho. Em módulos curtos, o conteúdo aborda desde a escrita de e-mails e mensagens até apresentações, reuniões e feedback, sempre com exemplos do dia a dia profissional.',
-    cardAsset: 'assets/img/softskill-comunicacao-corporativa-card.png',
+    cardAsset: 'assets/img/mood-illustration.png',
     thumbnailAsset: 'assets/img/softskill-comunicacao-corporativa.png',
     icon: Icons.forum_outlined,
     modules: [

@@ -71,7 +71,6 @@ flutter:
   assets:
     - assets/img/
     - assets/google_fonts/
-    - assets/video/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -2,7 +2,8 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry, kDebugMode;
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import './screens/login_screen.dart';
@@ -56,8 +57,9 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     _wasSignedIn = FirebaseAuth.instance.currentUser != null;
-    _authSubscription =
-        FirebaseAuth.instance.authStateChanges().listen(_onAuthChanged);
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      _onAuthChanged,
+    );
   }
 
   @override
@@ -86,9 +88,6 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: navigatorKey,
-      home: const SplashScreen(),
-    );
+    return MaterialApp(navigatorKey: navigatorKey, home: const SplashScreen());
   }
 }

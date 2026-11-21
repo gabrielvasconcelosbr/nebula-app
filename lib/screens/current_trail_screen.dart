@@ -10,6 +10,7 @@ import '../utils/feedback_colors.dart';
 import '../widgets/app_bottom_nav.dart';
 import '../widgets/soft_skills_top_bar.dart';
 import '../widgets/trail_widgets.dart';
+import 'lesson_player_screen.dart';
 
 class CurrentTrailScreen extends StatefulWidget {
   const CurrentTrailScreen({super.key});
@@ -31,20 +32,44 @@ class _CurrentTrailScreenState extends State<CurrentTrailScreen> {
     TrailProgressStore.instance.ensureLoaded();
   }
 
-  void _showPlayerSoon() {
+  void _showNoVideo() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         const SnackBar(
-          content: Text('O player de aulas ainda está em desenvolvimento.'),
+          content: Text('O vídeo desta aula ainda não foi adicionado.'),
         ),
       );
   }
 
-  Future<void> _continue(Trail trail) async {
+  Future<void> _openLesson(Trail trail, Lesson lesson) async {
+    if (!lesson.hasVideo) {
+      _showNoVideo();
+      return;
+    }
+
     await TrailProgressStore.instance.start(trail.id);
+
     if (!mounted) return;
-    _showPlayerSoon();
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LessonPlayerScreen(trail: trail, lesson: lesson),
+      ),
+    );
+  }
+
+  Future<void> _continue(Trail trail) async {
+    final store = TrailProgressStore.instance;
+
+    await store.start(trail.id);
+
+    if (!mounted) return;
+
+    final lesson = nextLesson(trail, store.isLessonDone) ?? trail.lessons.first;
+
+    await _openLesson(trail, lesson);
   }
 
   void _select(Trail trail) {
@@ -352,7 +377,7 @@ class _CurrentTrailScreenState extends State<CurrentTrailScreen> {
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(14),
-            onTap: _showPlayerSoon,
+            onTap: () => _openLesson(trail, lesson),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(9, 4, 2, 4),
               child: row,
@@ -363,7 +388,7 @@ class _CurrentTrailScreenState extends State<CurrentTrailScreen> {
     }
 
     return InkWell(
-      onTap: _showPlayerSoon,
+      onTap: () => _openLesson(trail, lesson),
       child: Padding(
         padding: const EdgeInsets.only(left: 31, right: 18, top: 4, bottom: 4),
         child: row,

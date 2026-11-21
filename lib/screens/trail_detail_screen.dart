@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/trail.dart';
+import '../services/current_trails.dart';
 import '../services/trail_progress_store.dart';
 import '../styles.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/trail_widgets.dart';
+import 'lesson_player_screen.dart';
 
 class TrailDetailScreen extends StatefulWidget {
   final Trail trail;
@@ -26,20 +28,44 @@ class _TrailDetailScreenState extends State<TrailDetailScreen> {
     TrailProgressStore.instance.ensureLoaded();
   }
 
-  void _showPlayerSoon() {
+  void _showNoVideo() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         const SnackBar(
-          content: Text('O player de aulas ainda está em desenvolvimento.'),
+          content: Text('O vídeo desta aula ainda não foi adicionado.'),
         ),
       );
   }
 
-  Future<void> _startTrail() async {
+  Future<void> _openLesson(Lesson lesson) async {
+    if (!lesson.hasVideo) {
+      _showNoVideo();
+      return;
+    }
+
     await TrailProgressStore.instance.start(_trail.id);
+
     if (!mounted) return;
-    _showPlayerSoon();
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => LessonPlayerScreen(trail: _trail, lesson: lesson),
+      ),
+    );
+  }
+
+  Future<void> _startTrail() async {
+    final store = TrailProgressStore.instance;
+
+    await store.start(_trail.id);
+
+    if (!mounted) return;
+
+    final lesson = nextLesson(_trail, store.isLessonDone) ?? _trail.lessons.first;
+
+    await _openLesson(lesson);
   }
 
   Future<void> _showLessonMenu(Lesson lesson) async {
@@ -338,8 +364,10 @@ class _TrailDetailScreenState extends State<TrailDetailScreen> {
     final done = TrailProgressStore.instance.isLessonDone(lesson.id);
     final color = done ? _doneColor : Styles.whitePrimary;
 
+    final seconds = lesson.seconds;
+
     return InkWell(
-      onTap: _showPlayerSoon,
+      onTap: () => _openLesson(lesson),
       child: Padding(
         padding: const EdgeInsets.only(left: 31, right: 26, top: 13, bottom: 13),
         child: Row(
@@ -356,6 +384,17 @@ class _TrailDetailScreenState extends State<TrailDetailScreen> {
                 ),
               ),
             ),
+            if (seconds != null) ...[
+              const SizedBox(width: 8),
+              Text(
+                formatLessonDuration(seconds),
+                style: GoogleFonts.poppins(
+                  color: Styles.graySecondary,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w300,
+                ),
+              ),
+            ],
             InkResponse(
               onTap: () => _showLessonMenu(lesson),
               radius: 20,

@@ -75,8 +75,11 @@ class AppBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final inset = MediaQuery.viewPaddingOf(context).bottom;
+    final bottom = inset > 0 ? inset + 8 : 20.0;
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+      padding: EdgeInsets.fromLTRB(20, 0, 20, bottom),
       child: Material(
         color: Styles.bgGray,
         borderRadius: BorderRadius.circular(32),

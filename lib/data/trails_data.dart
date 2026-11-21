@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/trail.dart';
+import 'ux_course_data.dart';
+import 'game_course_data.dart';
+import 'mobile_course_data.dart';
 
 List<Lesson> _lessons(String trailId, List<String> titles) {
   return [
@@ -15,9 +18,9 @@ final List<Trail> trails = [
     subtitle: 'Princípios, usabilidade e pesquisa',
     description:
         'A trilha de UX Design tem como objetivo orientar a pensar como designer: entender pessoas, diagnosticar problemas reais e transformar comportamentos em soluções funcionais.',
-    instructor: 'Ícaro Lucas',
-    instructorAsset: 'assets/img/instructor-icaro-lucas.png',
-    duration: '5h',
+    instructor: 'David Arty',
+    instructorAsset: 'assets/img/instructor-chief-of-design.png',
+    duration: uxTotalDuration,
     imageAsset: 'assets/img/trail-ux.png',
     iconFractionW: 0.45,
     iconFractionH: 0.49,
@@ -34,18 +37,8 @@ final List<Trail> trails = [
       'Prototipação',
       'Portfolio',
     ],
-    lessons: _lessons('ux', [
-      'O que faz um UX Designer?',
-      'Design centrado no usuário',
-      'Pesquisa com usuários',
-      'Personas e Proto-Personas',
-      'Jornada do Usuário',
-      'Fluxos de navegação',
-      'Wireframes e protótipos',
-      'Princípios de usabilidade',
-      'Testes de usabilidade',
-      'Apresentando suas soluções',
-    ]),
+    lessons: uxLessons,
+    playlistUrl: uxPlaylistUrl,
   ),
   Trail(
     id: 'mobile',
@@ -53,9 +46,9 @@ final List<Trail> trails = [
     subtitle: 'Desenvolva seu primeiro app',
     description:
         'A trilha de Mobile Dev introduz o estudante ao universo do desenvolvimento mobile. Em blocos curtos, o aluno aprende os fundamentos das interfaces móveis, lógica aplicada, navegação, estados, armazenamento local e integração com APIs.',
-    instructor: 'Benjamin Silva',
-    instructorAsset: 'assets/img/instructor-benjamin-silva.png',
-    duration: '5h',
+    instructor: 'Ricarth Lima',
+    instructorAsset: 'assets/img/instructor-ricarth-lima.png',
+    duration: mobileTotalDuration,
     imageAsset: 'assets/img/trail-mobile.png',
     iconFractionW: 0.48,
     iconFractionH: 0.50,
@@ -68,30 +61,20 @@ final List<Trail> trails = [
       'Front-End',
       'Apps',
       'Interfaces',
-      'APIs',
+      'Firebase',
     ],
-    lessons: _lessons('mobile', [
-      'Introdução',
-      'Como os apps funcionam?',
-      'Ambiente de desenvolvimento',
-      'Arquitetura de um app simples',
-      'Criando telas básicas',
-      'Navegação entre telas',
-      'Gerenciamento de estado',
-      'Armazenamento local',
-      'Consumindo APIs',
-      'Publicando seu primeiro app',
-    ]),
-  ),
+    lessons: mobileLessons,
+    playlistUrl: mobilePlaylistUrl,
+    ),
   Trail(
     id: 'game',
     title: 'Game Dev',
     subtitle: 'Construa seu primeiro jogo',
     description:
         'A trilha de Game Dev introduz o desenvolvimento de jogos de forma leve, modular e acessível. Em blocos curtos e altamente práticos, o usuário aprende desde os fundamentos da lógica e mecânicas de jogo até a criação de pequenos projetos utilizando ferramentas reais do mercado.',
-    instructor: 'Karen Lacerda',
-    instructorAsset: 'assets/img/instructor-karen-lacerda.png',
-    duration: '5h',
+    instructor: 'Leandro Dotta',
+    instructorAsset: 'assets/img/instructor-leandro-dotta.png',
+    duration: gameTotalDuration,
     imageAsset: 'assets/img/trail-game-dev.png',
     iconFractionW: 0.53,
     iconFractionH: 0.38,
@@ -101,23 +84,13 @@ final List<Trail> trails = [
     tags: const [
       'Game Dev',
       'Jogos',
-      'C++',
+      'C#',
+      'Unity',
       'Lógica',
       'Mecânicas',
     ],
-    lessons: _lessons('game', [
-      'O que é Game Dev?',
-      'Como um jogo funciona?',
-      'Ferramentas',
-      'Lógica aplicada a jogos',
-      'Mecânicas de jogo',
-      'Personagens e movimento',
-      'Colisões e física',
-      'Níveis e desafios',
-      'Som e interface',
-      'Seu primeiro jogo',
-    ]),
-  ),
+    lessons: gameLessons,
+    playlistUrl: gamePlaylistUrl,),
   Trail(
     id: 'api',
     title: 'API REST',

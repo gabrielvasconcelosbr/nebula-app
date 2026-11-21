@@ -1,4 +1,7 @@
+import 'package:flutter101/data/game_course_data.dart';
+import 'package:flutter101/data/mobile_course_data.dart';
 import 'package:flutter101/data/trails_data.dart';
+import 'package:flutter101/data/ux_course_data.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -7,9 +10,16 @@ void main() {
       expect(trails.map((trail) => trail.id).toList(), ['ux', 'mobile', 'game', 'api']);
     });
 
-    test('cada trilha tem 10 aulas com ids únicos', () {
+    test('cada trilha tem suas aulas com ids únicos', () {
       for (final trail in trails) {
-        expect(trail.lessons.length, 10, reason: trail.title);
+        final expected = switch (trail.id) {
+          'ux' => uxLessons.length,
+          'game' => gameLessons.length,
+          'mobile' => mobileLessons.length,
+          _ => 10,
+        };
+
+        expect(trail.lessons.length, expected, reason: trail.title);
 
         final ids = trail.lessons.map((lesson) => lesson.id).toSet();
         expect(ids.length, trail.lessons.length, reason: trail.title);

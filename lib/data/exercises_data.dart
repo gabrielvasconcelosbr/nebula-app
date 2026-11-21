@@ -6,7 +6,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'ux-ex-1',
     trailId: 'ux',
-    lessonId: 'ux-8',
+    lessonId: 'ux-12',
     type: ExerciseType.multipleChoice,
     prompt: 'Qual heurística de Nielsen diz que o sistema deve sempre informar o usuário sobre o que está acontecendo?',
     options: [
@@ -21,7 +21,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'ux-ex-2',
     trailId: 'ux',
-    lessonId: 'ux-3',
+    lessonId: 'ux-16',
     type: ExerciseType.trueFalse,
     prompt: 'Perguntar “você usaria isto?” revela mais sobre o comportamento real do que observar a pessoa usando o produto.',
     options: _trueFalse,
@@ -31,7 +31,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'ux-ex-3',
     trailId: 'ux',
-    lessonId: 'ux-4',
+    lessonId: 'ux-21',
     type: ExerciseType.multipleChoice,
     prompt: 'O que uma persona representa?',
     options: [
@@ -46,7 +46,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'ux-ex-4',
     trailId: 'ux',
-    lessonId: 'ux-7',
+    lessonId: 'ux-27',
     type: ExerciseType.fillBlank,
     prompt: 'Um ___ é um desenho simples da estrutura de uma tela, sem foco em cores ou detalhes visuais.',
     options: ['protótipo final', 'logotipo', 'wireframe', 'paleta de cores'],
@@ -56,7 +56,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'ux-ex-5',
     trailId: 'ux',
-    lessonId: 'ux-2',
+    lessonId: 'ux-17',
     type: ExerciseType.ordering,
     prompt: 'Coloque as etapas do design centrado no usuário na ordem em que costumam acontecer.',
     options: [
@@ -70,7 +70,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'ux-ex-6',
     trailId: 'ux',
-    lessonId: 'ux-9',
+    lessonId: 'ux-28',
     type: ExerciseType.multipleChoice,
     prompt: 'Em testes de usabilidade qualitativos, quantas pessoas já costumam revelar a maior parte dos problemas?',
     options: ['Apenas 1', 'Cerca de 5', 'No mínimo 100', 'Só vale com 1.000'],
@@ -80,7 +80,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'mobile-ex-1',
     trailId: 'mobile',
-    lessonId: 'mobile-7',
+    lessonId: 'mobile-10',
     type: ExerciseType.multipleChoice,
     prompt: 'O que é o “estado” de um app?',
     options: [
@@ -95,7 +95,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'mobile-ex-2',
     trailId: 'mobile',
-    lessonId: 'mobile-8',
+    lessonId: 'mobile-24',
     type: ExerciseType.trueFalse,
     prompt: 'Dados salvos no armazenamento local do aparelho continuam lá depois de fechar o app.',
     options: _trueFalse,
@@ -105,7 +105,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'mobile-ex-3',
     trailId: 'mobile',
-    lessonId: 'mobile-6',
+    lessonId: 'mobile-8',
     type: ExerciseType.multipleChoice,
     prompt: 'Como a navegação entre telas costuma funcionar em um app?',
     options: [
@@ -120,7 +120,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'mobile-ex-4',
     trailId: 'mobile',
-    lessonId: 'mobile-9',
+    lessonId: 'mobile-18',
     type: ExerciseType.fillBlank,
     prompt: 'Para buscar dados de um servidor, o app envia uma ___ HTTP e recebe uma resposta.',
     options: ['animação', 'requisição', 'fonte', 'pasta'],
@@ -130,7 +130,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'mobile-ex-5',
     trailId: 'mobile',
-    lessonId: 'mobile-7',
+    lessonId: 'mobile-8',
     type: ExerciseType.ordering,
     prompt: 'Ordene o que acontece quando o usuário toca em um botão que muda a tela.',
     options: [
@@ -144,7 +144,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'mobile-ex-6',
     trailId: 'mobile',
-    lessonId: 'mobile-3',
+    lessonId: 'mobile-5',
     type: ExerciseType.multipleChoice,
     prompt: 'Para testar o app durante o desenvolvimento, sem publicá-lo, você pode usar...',
     options: [
@@ -159,7 +159,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'game-ex-1',
     trailId: 'game',
-    lessonId: 'game-2',
+    lessonId: 'game-24',
     type: ExerciseType.multipleChoice,
     prompt: 'Quase todo jogo repete um ciclo muitas vezes por segundo. Qual é a ordem dele?',
     options: [
@@ -174,7 +174,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'game-ex-2',
     trailId: 'game',
-    lessonId: 'game-7',
+    lessonId: 'game-38',
     type: ExerciseType.trueFalse,
     prompt: 'Colisão é quando o jogo detecta que dois objetos se tocaram ou se sobrepuseram.',
     options: _trueFalse,
@@ -184,7 +184,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'game-ex-3',
     trailId: 'game',
-    lessonId: 'game-5',
+    lessonId: 'game-26',
     type: ExerciseType.multipleChoice,
     prompt: 'O que são as mecânicas de um jogo?',
     options: [
@@ -199,7 +199,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'game-ex-4',
     trailId: 'game',
-    lessonId: 'game-4',
+    lessonId: 'game-15',
     type: ExerciseType.fillBlank,
     prompt: 'Uma ___ como “se a vida chegar a zero, então fim de jogo” é um exemplo de lógica aplicada a jogos.',
     options: ['textura', 'condição', 'trilha sonora', 'legenda'],
@@ -209,7 +209,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'game-ex-5',
     trailId: 'game',
-    lessonId: 'game-6',
+    lessonId: 'game-25',
     type: ExerciseType.ordering,
     prompt: 'Ordene o que o jogo faz em cada quadro para mover um personagem.',
     options: [
@@ -223,7 +223,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'game-ex-6',
     trailId: 'game',
-    lessonId: 'game-8',
+    lessonId: 'game-67',
     type: ExerciseType.multipleChoice,
     prompt: 'Para manter o jogador motivado, como os níveis devem evoluir?',
     options: [

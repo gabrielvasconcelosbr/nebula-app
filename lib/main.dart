@@ -13,6 +13,7 @@ import './services/notes_store.dart';
 import './services/profile_store.dart';
 import './services/soft_skill_store.dart';
 import './services/trail_progress_store.dart';
+import 'package:pdfrx/pdfrx.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -33,6 +34,7 @@ void _registerFontLicenses() {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _registerFontLicenses();
+  await pdfrxFlutterInitialize();
   await Firebase.initializeApp();
   await FirebaseAppCheck.instance.activate(
     providerAndroid: kDebugMode

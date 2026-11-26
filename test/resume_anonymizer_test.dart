@@ -83,4 +83,43 @@ void main() {
 
     expect(anonymizer.anonymize(text), text);
   });
+    group('melhorias da tarefa 7.4', () {
+    test('junta títulos com letras espaçadas', () {
+      expect(
+        anonymizer.anonymize('E x p e r i ê n c i a\nF o r m a ç ã o'),
+        'Experiência\nFormação',
+      );
+    });
+
+    test('remove o nome que aparece no e-mail, mesmo fora do topo', () {
+      expect(
+        anonymizer.anonymize(
+          'ana.souza@gmail.com\nHabilidades\nRecife, PE\nAna Souza',
+        ),
+        '[EMAIL]\nHabilidades\nRecife, PE\n[NOME]',
+      );
+    });
+
+    test('remove nomes na seção de referências', () {
+      expect(
+        anonymizer.anonymize(
+          'Referências\n'
+          'Carlos Lima, Gerente (Empresa X)\n'
+          'Certificações\n'
+          'Escola Saga - Animação 2D',
+        ),
+        'Referências\n'
+        '[NOME], Gerente (Empresa X)\n'
+        'Certificações\n'
+        'Escola Saga - Animação 2D',
+      );
+    });
+
+    test('não apaga tecnologias que aparecem no e-mail', () {
+      expect(
+        anonymizer.anonymize('dev.java@empresa.com\nHabilidades: Java, Dart'),
+        '[EMAIL]\nHabilidades: Java, Dart',
+      );
+    });
+  });
 }

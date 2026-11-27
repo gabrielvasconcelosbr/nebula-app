@@ -12,11 +12,14 @@ Map<String, dynamic> _skill(String name, int proficiency, {bool highlighted = fa
   };
 }
 
-String _response(List<Map<String, dynamic>> skills) {
+String _response(
+  List<Map<String, dynamic>> skills, {
+  List<String> focusAreas = const ['área 1', 'área 2', 'área 3', 'área 4'],
+}) {
   return jsonEncode({
     'skills': skills,
-    'level': 'beginner',
-    'focusAreas': ['área 1', 'área 2', 'área 3', 'área 4'],
+    'experiences': [],
+    'focusAreas': focusAreas,
   });
 }
 
@@ -76,6 +79,24 @@ void main() {
     ]));
 
     expect(profile.skills.length, ResumeAiParser.maxSkills);
+  });
+
+  test('corrige a grafia para o título oficial da aula', () {
+    final profile = parser.parse(_response(
+      [_skill('Java', 4)],
+      focusAreas: ['gerenciamento de estado.'],
+    ));
+
+    expect(profile.focusAreas, ['Gerenciamento de estado']);
+  });
+
+  test('descarta áreas de foco que não existem no catálogo', () {
+    final profile = parser.parse(_response(
+      [_skill('Java', 4)],
+      focusAreas: ['Gerenciamento de estado', 'Blockchain avançado'],
+    ));
+
+    expect(profile.focusAreas, ['Gerenciamento de estado']);
   });
 
 }

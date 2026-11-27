@@ -1,6 +1,6 @@
 import 'package:firebase_ai/firebase_ai.dart';
-
 import '../models/resume_profile.dart';
+import '../data/trails_data.dart';
 
 /// Tudo o que define a análise de currículo pelo Gemini fica aqui.
 class ResumeAiConfig {
@@ -10,8 +10,20 @@ class ResumeAiConfig {
   static const String model = 'gemini-3.5-flash-lite';
 
   /// Instruções fixas: o "manual" que o Gemini segue em toda análise.
-  static final Content systemInstruction = Content.system(_instructions);
+  static final Content systemInstruction = Content.system(
+    '$_instructions\n${_lessonCatalog()}',
+  );
 
+  /// Lista as trilhas e aulas do app, para a IA sugerir tópicos reais.
+  /// Vem direto do trails_data.dart: se uma aula mudar lá, a IA já sabe.
+  static String _lessonCatalog() {
+    final buffer = StringBuffer('CATÁLOGO DE AULAS DO NEBULA\n');
+    for (final trail in trails) {
+      final lessons = trail.lessons.map((lesson) => lesson.title).join('; ');
+      buffer.writeln('- ${trail.title}: $lessons');
+    }
+    return buffer.toString();
+  }
   /// Configuração da resposta: JSON no formato do ResumeProfile.
   static final GenerationConfig generationConfig = GenerationConfig(
     responseMimeType: 'application/json',
@@ -103,9 +115,11 @@ class ResumeAiConfig {
 - Em currículos de duas colunas, associe cada período ao cargo mais próximo pelo contexto.
 
   ÁREAS DE FOCO (focusAreas)
-  - De 2 a 3 frases curtas (até 6 palavras cada), em português, sobre o que a pessoa deveria estudar a seguir para evoluir, considerando as trilhas do Nebula: UX Design, Mobile Dev (Flutter), Game Dev e API REST.
-  - Comece cada frase com letra minúscula, mas mantenha a grafia correta de tecnologias e nomes próprios.
-  - Exemplos: "integração com APIs REST", "prototipagem de apps com Flutter".
+  - Escolha de 2 a 3 aulas do CATÁLOGO DE AULAS DO NEBULA (no fim destas instruções) sobre assuntos que a pessoa ainda NÃO domina e que mais a ajudariam a evoluir.
+  - Uma aula é "ainda não dominada" quando o assunto dela não tem evidência no currículo ou só aparece com proficiência 1 ou 2.
+  - Não escolha aulas sobre o que a pessoa já faz na prática (proficiência 3 ou 4).
+  - Prefira aulas da trilha mais próxima do perfil da pessoa, mas pode combinar trilhas.
+  - Copie o título da aula exatamente como está no catálogo.
 
   Responda apenas com o JSON no formato pedido.
   ''';

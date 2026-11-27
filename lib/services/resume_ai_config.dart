@@ -70,7 +70,14 @@ class ResumeAiConfig {
           },
         ),
       ),
-      'focusAreas': Schema.array(items: Schema.string()),
+      'lessonLinks': Schema.array(
+        items: Schema.object(
+          properties: {
+            'lesson': Schema.string(),
+            'skills': Schema.array(items: Schema.string()),
+          },
+        ),
+      ),
     },
   );
 
@@ -114,12 +121,13 @@ class ResumeAiConfig {
 - Se a experiência ainda está em andamento ("Presente", "Atual", "Currently"), deixe end vazio.
 - Em currículos de duas colunas, associe cada período ao cargo mais próximo pelo contexto.
 
-  ÁREAS DE FOCO (focusAreas)
-  - Escolha de 2 a 3 aulas do CATÁLOGO DE AULAS DO NEBULA (no fim destas instruções) sobre assuntos que a pessoa ainda NÃO domina e que mais a ajudariam a evoluir.
-  - Uma aula é "ainda não dominada" quando o assunto dela não tem evidência no currículo ou só aparece com proficiência 1 ou 2.
-  - Não escolha aulas sobre o que a pessoa já faz na prática (proficiência 3 ou 4).
-  - Prefira aulas da trilha mais próxima do perfil da pessoa, mas pode combinar trilhas.
-  - Copie o título da aula exatamente como está no catálogo.
+  LIGAÇÕES ENTRE AULAS E HABILIDADES (lessonLinks)
+- Use o CATÁLOGO DE AULAS DO NEBULA (no fim destas instruções) e crie ligações para dois grupos de aulas:
+  a) de 3 a 6 aulas sobre assuntos que a pessoa ainda NÃO domina e que mais a ajudariam a evoluir, em ordem de prioridade (a mais importante primeiro);
+  b) depois delas, as aulas cujo assunto a pessoa já pratica, segundo o currículo.
+- Em skills, informe as habilidades que a aula trabalha. Se a pessoa já tem a habilidade, use exatamente o mesmo nome da lista de skills. Se não tem, use o nome mais conhecido do assunto.
+- Aulas introdutórias de uma trilha (como "Introdução" ou "O que faz um UX Designer?") devem ser ligadas às habilidades principais da trilha, por exemplo Flutter para Mobile Dev, ou UX Design e Figma para UX Design.
+- Copie o título da aula exatamente como está no catálogo. Não invente aulas.
 
   Responda apenas com o JSON no formato pedido.
   ''';

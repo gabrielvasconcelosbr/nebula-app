@@ -11,7 +11,7 @@ import 'resume_profile_storage.dart';
 import 'package:flutter/foundation.dart';
 
 /// ATALHO DE DESENVOLVIMENTO: true = abre direto na tela de upload do currículo.
-/// Só funciona em modo debug. LEMBRA DE COLOCAR PRA FALSE EM TODO COMMIT!!!!!!!!!.
+/// Só funciona em modo debug. LEMBRAR DE COLOCAR PRA FALSE EM TODO COMMIT!!!!!!!!!.
 const bool debugForceResumeFlow = false;
 
 class StartFlow {

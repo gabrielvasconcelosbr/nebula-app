@@ -14,6 +14,8 @@ import './services/profile_store.dart';
 import './services/soft_skill_store.dart';
 import './services/trail_progress_store.dart';
 import 'package:pdfrx/pdfrx.dart';
+import './services/gemini_resume_analysis_service.dart';
+import './services/resume_analysis_service.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -41,6 +43,7 @@ Future<void> main() async {
         ? const AndroidDebugProvider()
         : const AndroidPlayIntegrityProvider(),
   );
+  ResumeAnalysisService.instance = const GeminiResumeAnalysisService();
   runApp(const MyApp());
 }
 

@@ -6,6 +6,7 @@ import '../services/soft_skill_store.dart';
 import '../styles.dart';
 import '../widgets/soft_skill_video_card.dart';
 import '../widgets/soft_skills_top_bar.dart';
+import 'soft_skill_player_screen.dart';
 
 class SoftSkillCourseScreen extends StatefulWidget {
   final SoftSkill skill;
@@ -27,20 +28,47 @@ class _SoftSkillCourseScreenState extends State<SoftSkillCourseScreen> {
     SoftSkillStore.instance.ensureLoaded();
   }
 
-  void _showPlayerSoon() {
+  void _showNoVideo() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
         const SnackBar(
-          content: Text('O player de aulas ainda está em desenvolvimento.'),
+          content: Text('O vídeo deste módulo ainda não foi adicionado.'),
         ),
       );
   }
 
-  Future<void> _startCourse() async {
+  Future<void> _openModule(SoftSkillModule module) async {
+    if (!module.hasVideo) {
+      _showNoVideo();
+      return;
+    }
+
     await SoftSkillStore.instance.start(_skill.id);
+
     if (!mounted) return;
-    _showPlayerSoon();
+
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SoftSkillPlayerScreen(skill: _skill, module: module),
+      ),
+    );
+  }
+
+  Future<void> _startCourse() async {
+    final store = SoftSkillStore.instance;
+
+    await store.start(_skill.id);
+
+    if (!mounted) return;
+
+    final next = _skill.modules.firstWhere(
+      (module) => !store.isModuleDone(module.id),
+      orElse: () => _skill.modules.first,
+    );
+
+    await _openModule(next);
   }
 
   Future<void> _showModuleMenu(SoftSkillModule module) async {
@@ -255,7 +283,7 @@ class _SoftSkillCourseScreenState extends State<SoftSkillCourseScreen> {
     final color = done ? _doneColor : Styles.whitePrimary;
 
     return InkWell(
-      onTap: _showPlayerSoon,
+      onTap: () => _openModule(module),
       child: Padding(
         padding: const EdgeInsets.only(left: 31, right: 18, top: 4, bottom: 4),
         child: Row(

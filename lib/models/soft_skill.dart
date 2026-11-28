@@ -16,12 +16,22 @@ class SoftSkillModule {
   final String id;
   final String title;
   final int seconds;
+  final String? videoId;
+  final String? videoTitle;
+  final String? author;
 
   const SoftSkillModule({
     required this.id,
     required this.title,
     required this.seconds,
+    this.videoId,
+    this.videoTitle,
+    this.author,
   });
+
+  bool get hasVideo => videoId != null && videoId!.isNotEmpty;
+
+  String? get videoUrl => hasVideo ? 'https://www.youtube.com/watch?v=$videoId' : null;
 
   String get durationLabel => formatSoftSkillDuration(seconds);
 }

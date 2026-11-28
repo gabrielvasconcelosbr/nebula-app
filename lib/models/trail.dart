@@ -5,8 +5,15 @@ class Lesson {
   final String title;
   final String? videoId;
   final int? seconds;
+  final String? author;
 
-  const Lesson({required this.id, required this.title, this.videoId, this.seconds});
+  const Lesson({
+    required this.id,
+    required this.title,
+    this.videoId,
+    this.seconds,
+    this.author,
+  });
 
   bool get hasVideo => videoId != null && videoId!.isNotEmpty;
 

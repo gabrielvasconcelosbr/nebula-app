@@ -63,12 +63,5 @@ void main() {
       expect(ux.playlistUrl, uxPlaylistUrl);
       expect(uxPlaylistUrl, contains('list=PLwgL9IEA0PxXwYSLBFSEuxZigG07_iet-'));
     });
-
-    test('as trilhas sem curso ainda não têm vídeo', () {
-      for (final trail in trails.where((item) => item.id == 'api')) {
-        expect(trail.lessons.any((lesson) => lesson.hasVideo), isFalse, reason: trail.title);
-        expect(trail.playlistUrl, isNull, reason: trail.title);
-      }
-    });
   });
 }

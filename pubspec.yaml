@@ -42,6 +42,7 @@ dependencies:
   path_provider: ^2.1.6
   file_picker: ^10.3.8
   youtube_player_iframe: 6.0.2
+  url_launcher: ^6.3.3
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.

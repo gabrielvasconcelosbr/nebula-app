@@ -15,7 +15,7 @@ class ProfileStore extends ChangeNotifier {
 
   File? get photo => _photo;
 
-  String get name => AuthService.firstName;
+  String get name => AuthService.fullName;
 
   String get firstName => AuthService.firstName;
 

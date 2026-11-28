@@ -39,16 +39,29 @@ class AuthService {
     return requireEmailVerification && usesPassword && !user.emailVerified;
   }
 
-  static String get firstName {
-    final user = _auth.currentUser;
+  static String fullNameFrom(String? displayName, String? email) {
+    final name = displayName?.trim();
+    if (name != null && name.isNotEmpty) return name.split(RegExp(r'\s+')).join(' ');
 
-    final name = user?.displayName?.trim();
-    if (name != null && name.isNotEmpty) return name.split(RegExp(r'\s+')).first;
-
-    final email = user?.email;
     if (email != null && email.contains('@')) return email.split('@').first;
 
     return 'Estudante';
+  }
+
+  static String firstNameFrom(String? displayName, String? email) {
+    return fullNameFrom(displayName, email).split(' ').first;
+  }
+
+  static String get firstName {
+    final user = _auth.currentUser;
+
+    return firstNameFrom(user?.displayName, user?.email);
+  }
+
+  static String get fullName {
+    final user = _auth.currentUser;
+
+    return fullNameFrom(user?.displayName, user?.email);
   }
 
   static Future<User?> signInWithEmail({

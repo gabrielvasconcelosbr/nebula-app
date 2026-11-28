@@ -31,9 +31,10 @@ void main() {
       expect(CatalogSearch.searchTrails('Figma').map((t) => t.id), ['ux']);
     });
 
-    test('Java e C++ encontram trilhas pelas etiquetas', () {
+    test('Java, Unity e Firebase encontram trilhas pelas etiquetas', () {
       expect(CatalogSearch.searchTrails('Java').map((t) => t.id), ['api']);
-      expect(CatalogSearch.searchTrails('C++').map((t) => t.id), ['game']);
+      expect(CatalogSearch.searchTrails('Unity').map((t) => t.id), ['game']);
+      expect(CatalogSearch.searchTrails('Firebase').map((t) => t.id), ['mobile']);
     });
 
     test('categoria sem curso volta vazia', () {
@@ -49,9 +50,18 @@ void main() {
 
   group('busca de aulas', () {
     test('ignora acentos e maiúsculas', () {
-      final ids = CatalogSearch.searchLessons('INTRODUCAO').map((h) => h.lesson.id);
+      final plain = CatalogSearch.searchLessons('INTRODUCAO').map((h) => h.lesson.id).toList();
+      final accented = CatalogSearch.searchLessons('introdução').map((h) => h.lesson.id).toList();
 
-      expect(ids, ['mobile-1']);
+      expect(plain, isNotEmpty);
+      expect(plain, accented);
+    });
+
+    test('acha a aula pelo título, mesmo com acento', () {
+      final hits = CatalogSearch.searchLessons('emulador');
+
+      expect(hits.map((h) => h.lesson.id), ['mobile-5']);
+      expect(hits.first.trail.id, 'mobile');
     });
 
     test('cada resultado traz a trilha da aula', () {

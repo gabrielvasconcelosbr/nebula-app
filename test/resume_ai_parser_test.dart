@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter101/models/resume_profile.dart';
 import 'package:flutter101/services/resume_ai_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -14,13 +15,9 @@ Map<String, dynamic> _skill(String name, int proficiency, {bool highlighted = fa
 
 String _response(
   List<Map<String, dynamic>> skills, {
-  List<String> focusAreas = const ['área 1', 'área 2', 'área 3', 'área 4'],
+  List<Map<String, dynamic>> experiences = const [],
 }) {
-  return jsonEncode({
-    'skills': skills,
-    'experiences': [],
-    'focusAreas': focusAreas,
-  });
+  return jsonEncode({'skills': skills, 'experiences': experiences});
 }
 
 void main() {
@@ -61,18 +58,6 @@ void main() {
     expect(profile.skills.length, 2);
   });
 
-  test('limita as áreas de foco a 3', () {
-    final profile = parser.parse(_response([_skill('Java', 4)]));
-
-    expect(profile.focusAreas.length, 3);
-  });
-
-  test('rejeita respostas inválidas', () {
-    expect(() => parser.parse(null), throwsFormatException);
-    expect(() => parser.parse('isso não é JSON'), throwsFormatException);
-    expect(() => parser.parse('{"level": "beginner"}'), throwsFormatException);
-  });
-
   test('limita a 30 habilidades', () {
     final profile = parser.parse(_response([
       for (var i = 1; i <= 35; i++) _skill('Skill $i', 2),
@@ -81,22 +66,23 @@ void main() {
     expect(profile.skills.length, ResumeAiParser.maxSkills);
   });
 
-  test('corrige a grafia para o título oficial da aula', () {
-    final profile = parser.parse(_response(
-      [_skill('Java', 4)],
-      focusAreas: ['gerenciamento de estado.'],
-    ));
+  test('calcula o nível pelas experiências', () {
+    final profile = parser.parse(
+      _response(
+        [_skill('ServiceNow', 3)],
+        experiences: [
+          {'type': 'internship', 'start': '2025-08', 'end': ''},
+        ],
+      ),
+      today: DateTime(2026, 11, 28),
+    );
 
-    expect(profile.focusAreas, ['Gerenciamento de estado']);
+    expect(profile.level, SkillLevel.intermediate);
   });
 
-  test('descarta áreas de foco que não existem no catálogo', () {
-    final profile = parser.parse(_response(
-      [_skill('Java', 4)],
-      focusAreas: ['Gerenciamento de estado', 'Blockchain avançado'],
-    ));
-
-    expect(profile.focusAreas, ['Gerenciamento de estado']);
+  test('rejeita respostas inválidas', () {
+    expect(() => parser.parse(null), throwsFormatException);
+    expect(() => parser.parse('isso não é JSON'), throwsFormatException);
+    expect(() => parser.parse('{"level": "beginner"}'), throwsFormatException);
   });
-
 }

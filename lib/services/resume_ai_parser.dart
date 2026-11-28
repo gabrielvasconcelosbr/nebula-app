@@ -2,8 +2,6 @@ import 'dart:convert';
 
 import '../models/resume_profile.dart';
 import 'experience_level.dart';
-import '../data/trails_data.dart';
-import 'catalog_search.dart';
 
 /// Converte a resposta do Gemini num ResumeProfile e garante as regras
 /// do app, mesmo que a IA não as cumpra à risca.
@@ -11,14 +9,6 @@ class ResumeAiParser {
   const ResumeAiParser();
 
   static const int maxSkills = 30;
-
-    /// Títulos das aulas do app, indexados pela versão "normalizada"
-  /// (minúsculas, sem acento), para comparar sem se importar com a grafia.
-  static final Map<String, String> _lessonTitles = {
-    for (final trail in trails)
-      for (final lesson in trail.lessons)
-        CatalogSearch.normalize(lesson.title): lesson.title,
-  };
 
   ResumeProfile parse(String? responseText, {DateTime? today}) {
     if (responseText == null || responseText.trim().isEmpty) {
@@ -70,23 +60,7 @@ class ResumeAiParser {
             : skill,
     ];
 
-    // 3. Áreas de foco válidas e, por fim, o mínimo de destaques
-    return profile
-        .copyWith(skills: limited, focusAreas: _validFocusAreas(profile.focusAreas))
-        .withDefaultHighlights();
-  }
-  /// Troca cada área de foco pelo título oficial da aula e descarta as
-  /// que não existem no catálogo. Se nenhuma bater, mantém as originais.
-  List<String> _validFocusAreas(List<String> areas) {
-    final valid = <String>[];
-
-    for (final area in areas) {
-      final cleaned = area.trim().replaceAll(RegExp(r'[.\s]+$'), '');
-      final title = _lessonTitles[CatalogSearch.normalize(cleaned)];
-      if (title != null && !valid.contains(title)) valid.add(title);
-    }
-
-    final result = valid.isEmpty ? areas : valid;
-    return result.take(3).toList();
+    // 3. Por fim, o mínimo de destaques
+    return profile.copyWith(skills: limited).withDefaultHighlights();
   }
 }

@@ -121,27 +121,6 @@ class ResumeSkill {
   }
 }
 
-/// Liga uma aula do catálogo às habilidades que ela trabalha.
-/// A IA cria as ligações; o app decide, depois da revisão, se a pessoa
-/// já domina a aula ou se ela é uma boa sugestão de estudo.
-class LessonLink {
-  final String lesson;
-  final List<String> skills;
-
-  const LessonLink({required this.lesson, this.skills = const []});
-
-  Map<String, dynamic> toJson() => {'lesson': lesson, 'skills': skills};
-
-  factory LessonLink.fromJson(Map<String, dynamic> json) {
-    return LessonLink(
-      lesson: json['lesson'] as String? ?? '',
-      skills: (json['skills'] as List<dynamic>? ?? const [])
-          .whereType<String>()
-          .toList(),
-    );
-  }
-}
-
 class ResumeProfile {
   static const int minHighlights = 3;
   static const int maxHighlights = 5;
@@ -150,22 +129,19 @@ class ResumeProfile {
   final SkillLevel level;
   final List<String> focusAreas;
   final bool isGeneric;
-  final List<LessonLink> lessonLinks;
 
   const ResumeProfile({
     required this.skills,
     this.level = SkillLevel.beginner,
     this.focusAreas = const [],
     this.isGeneric = false,
-    this.lessonLinks = const [],
   });
 
   const ResumeProfile.generic()
       : skills = const [],
         level = SkillLevel.beginner,
         focusAreas = const [],
-        isGeneric = true,
-        lessonLinks = const [];
+        isGeneric = true;
 
   List<ResumeSkill> get highlighted => skills.where((skill) => skill.highlighted).toList();
 
@@ -204,14 +180,12 @@ class ResumeProfile {
     SkillLevel? level,
     List<String>? focusAreas,
     bool? isGeneric,
-    List<LessonLink>? lessonLinks,
   }) {
     return ResumeProfile(
       skills: skills ?? this.skills,
       level: level ?? this.level,
       focusAreas: focusAreas ?? this.focusAreas,
       isGeneric: isGeneric ?? this.isGeneric,
-      lessonLinks: lessonLinks ?? this.lessonLinks,
     );
   }
 
@@ -286,7 +260,6 @@ class ResumeProfile {
       'level': level.name,
       'focusAreas': focusAreas,
       'isGeneric': isGeneric,
-      'lessonLinks': lessonLinks.map((link) => link.toJson()).toList(),
     };
   }
 
@@ -303,11 +276,6 @@ class ResumeProfile {
       ),
       focusAreas: (json['focusAreas'] as List<dynamic>? ?? const []).cast<String>(),
       isGeneric: json['isGeneric'] as bool? ?? false,
-      lessonLinks: (json['lessonLinks'] as List<dynamic>? ?? const [])
-          .whereType<Map<String, dynamic>>()
-          .map(LessonLink.fromJson)
-          .where((link) => link.lesson.isNotEmpty)
-          .toList(),
     );
   }
 }

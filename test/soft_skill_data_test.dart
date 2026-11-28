@@ -36,14 +36,14 @@ void main() {
       }
     });
 
-    test('Comunicação Corporativa tem seis módulos e dura 26:55', () {
+    test('Comunicação Corporativa tem seis módulos e dura 55:55', () {
       final item = softSkills.firstWhere(
         (item) => item.id == 'comunicacao-corporativa',
       );
 
       expect(item.modules.length, 6);
-      expect(item.totalSeconds, 1615);
-      expect(item.durationLabel, '26:55');
+      expect(item.totalSeconds, 3355);
+      expect(item.durationLabel, '55:55');
     });
   });
 

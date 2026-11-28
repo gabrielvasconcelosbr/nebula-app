@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../models/soft_skill.dart';
+import '../services/soft_skill_store.dart';
 import '../styles.dart';
 
 class SoftSkillVideoCard extends StatelessWidget {
@@ -14,6 +15,56 @@ class SoftSkillVideoCard extends StatelessWidget {
     required this.progress,
     required this.onTap,
   });
+
+  String? get _youtubeId {
+    final store = SoftSkillStore.instance;
+    String? first;
+
+    for (final module in skill.modules) {
+      if (!module.hasVideo) continue;
+
+      first ??= module.videoId;
+
+      if (!store.isModuleDone(module.id)) return module.videoId;
+    }
+
+    return first;
+  }
+
+  Widget? _buildThumbnail() {
+    final asset = skill.thumbnailAsset;
+
+    if (asset != null) {
+      return Image.asset(
+        asset,
+        fit: BoxFit.cover,
+        excludeFromSemantics: true,
+        errorBuilder: (context, error, stackTrace) {
+          return const SizedBox.shrink();
+        },
+      );
+    }
+
+    final id = _youtubeId;
+
+    if (id == null) return null;
+
+    return Image.network(
+      'https://i.ytimg.com/vi/$id/maxresdefault.jpg',
+      fit: BoxFit.cover,
+      excludeFromSemantics: true,
+      errorBuilder: (context, error, stackTrace) {
+        return Image.network(
+          'https://i.ytimg.com/vi/$id/mqdefault.jpg',
+          fit: BoxFit.cover,
+          excludeFromSemantics: true,
+          errorBuilder: (context, error, stackTrace) {
+            return const SizedBox.shrink();
+          },
+        );
+      },
+    );
+  }
 
   String get _label {
     final percent = (progress * 100).round();
@@ -47,16 +98,19 @@ class SoftSkillVideoCard extends StatelessWidget {
                       colors: [Color(0xFF8C8C8C), Color(0xFFBDBDBD)],
                     ),
                   ),
-                  child: skill.thumbnailAsset == null
-                      ? null
-                      : Image.asset(
-                          skill.thumbnailAsset!,
-                          fit: BoxFit.cover,
-                          excludeFromSemantics: true,
-                          errorBuilder: (context, error, stackTrace) {
-                            return const SizedBox.shrink();
-                          },
-                        ),
+                  child: _buildThumbnail(),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.05),
+                        Colors.black.withValues(alpha: 0.35),
+                      ],
+                    ),
+                  ),
                 ),
                 Center(
                   child: Icon(

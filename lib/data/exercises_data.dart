@@ -238,7 +238,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'api-ex-1',
     trailId: 'api',
-    lessonId: 'api-2',
+    lessonId: 'api-5',
     type: ExerciseType.multipleChoice,
     prompt: 'Em uma API REST, qual método HTTP costuma ser usado para buscar um recurso sem alterá-lo?',
     options: ['POST', 'DELETE', 'GET', 'PUT'],
@@ -258,7 +258,7 @@ const List<Exercise> exercises = [
   Exercise(
     id: 'api-ex-3',
     trailId: 'api',
-    lessonId: 'api-5',
+    lessonId: 'api-3',
     type: ExerciseType.trueFalse,
     prompt: 'Uma requisição HTTP pode levar cabeçalhos (headers), além do corpo da mensagem.',
     options: _trueFalse,

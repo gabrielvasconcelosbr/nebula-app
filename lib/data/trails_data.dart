@@ -1,15 +1,9 @@
 import 'package:flutter/material.dart';
 import '../models/trail.dart';
 import 'ux_course_data.dart';
+import 'api_course_data.dart';
 import 'game_course_data.dart';
 import 'mobile_course_data.dart';
-
-List<Lesson> _lessons(String trailId, List<String> titles) {
-  return [
-    for (int i = 0; i < titles.length; i++)
-      Lesson(id: '$trailId-${i + 1}', title: titles[i]),
-  ];
-}
 
 final List<Trail> trails = [
   Trail(
@@ -45,7 +39,7 @@ final List<Trail> trails = [
     title: 'Mobile Dev',
     subtitle: 'Desenvolva seu primeiro app',
     description:
-        'A trilha de Mobile Dev introduz o estudante ao universo do desenvolvimento mobile. Em blocos curtos, o aluno aprende os fundamentos das interfaces móveis, lógica aplicada, navegação, estados, armazenamento local e integração com APIs.',
+        'A trilha de Mobile Dev leva o estudante do zero ao primeiro aplicativo em Flutter. Em aulas práticas, o aluno configura o ambiente, cria telas e formulários, organiza os dados em modelos e conecta o app ao Firebase, com cadastro e login de usuários, banco de dados e armazenamento de arquivos.',
     instructor: 'Ricarth Lima',
     instructorAsset: 'assets/img/instructor-ricarth-lima.png',
     duration: mobileTotalDuration,
@@ -65,14 +59,14 @@ final List<Trail> trails = [
     ],
     lessons: mobileLessons,
     playlistUrl: mobilePlaylistUrl,
-    ),
+  ),
   Trail(
     id: 'game',
     title: 'Game Dev',
     subtitle: 'Construa seu primeiro jogo',
     description:
         'A trilha de Game Dev introduz o desenvolvimento de jogos de forma leve, modular e acessível. Em blocos curtos e altamente práticos, o usuário aprende desde os fundamentos da lógica e mecânicas de jogo até a criação de pequenos projetos utilizando ferramentas reais do mercado.',
-    instructor: 'Leandro Dotta',
+    instructor: gameChannelName,
     instructorAsset: 'assets/img/instructor-leandro-dotta.png',
     duration: gameTotalDuration,
     imageAsset: 'assets/img/trail-game-dev.png',
@@ -90,7 +84,8 @@ final List<Trail> trails = [
       'Mecânicas',
     ],
     lessons: gameLessons,
-    playlistUrl: gamePlaylistUrl,),
+    playlistUrl: gamePlaylistUrl,
+  ),
   Trail(
     id: 'api',
     title: 'API REST',
@@ -98,9 +93,9 @@ final List<Trail> trails = [
     subtitle: 'Construa sua primeira API',
     description:
         'A trilha de API REST mostra a lógica por trás da comunicação entre sistemas, mostrando como dados circulam, como serviços conversam entre si e como aplicações modernas se conectam ao mundo real. Em módulos curtos e orientados à prática, o estudante aprende a estruturar endpoints, lidar com requisições, organizar respostas e aplicar padrões fundamentais para construir APIs escaláveis e seguras.',
-    instructor: 'Alissa Torres',
-    instructorAsset: 'assets/img/instructor-alissa-torres.png',
-    duration: '5h',
+    instructor: apiInstructorLabel,
+    instructorAsset: 'assets/img/instructor-api-rest.png',
+    duration: apiTotalDuration,
     imageAsset: 'assets/img/trail-api.png',
     iconFractionW: 0.46,
     iconFractionH: 0.53,
@@ -116,17 +111,6 @@ final List<Trail> trails = [
       'Endpoints',
       'Segurança',
     ],
-    lessons: _lessons('api', [
-      'O que é uma API?',
-      'REST: princípios e boas práticas',
-      'HTTP na prática',
-      'Endpoints e recursos',
-      'Requisições e respostas',
-      'Códigos de status',
-      'Autenticação e segurança',
-      'Versionamento e documentação',
-      'Paginação e filtros',
-      'Construindo sua primeira API',
-    ]),
+    lessons: apiLessons,
   ),
 ];

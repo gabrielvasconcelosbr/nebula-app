@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
+import '../data/api_course_data.dart';
 import '../models/trail.dart';
 import '../services/current_trails.dart';
 import '../services/trail_progress_store.dart';
@@ -350,9 +351,11 @@ class _TrailDetailScreenState extends State<TrailDetailScreen> {
         _trail.instructorAsset,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) {
-          return const Icon(
-            Icons.person_outline,
-            size: 20,
+          final several = _trail.instructor == apiInstructorLabel;
+
+          return Icon(
+            several ? Icons.groups_rounded : Icons.person_outline,
+            size: several ? 22 : 20,
             color: Styles.grayDark,
           );
         },

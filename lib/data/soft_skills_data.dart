@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../models/soft_skill.dart';
+import 'soft_skills_videos.dart';
 
-const List<SoftSkill> softSkills = [
+final List<SoftSkill> softSkills = withSoftSkillVideos(const [
   SoftSkill(
     id: 'linkedin-portfolio',
     title: 'LinkedIn e Portfólio',
@@ -67,7 +68,7 @@ const List<SoftSkill> softSkills = [
       SoftSkillModule(id: 'comunicacao-6', title: 'Postura e tom de voz', seconds: 220),
     ],
   ),
-];
+]);
 
 List<SoftSkill> featuredSoftSkills({bool Function(SoftSkill item)? where}) {
   final featured = softSkills.where((item) => item.featured);

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:youtube_player_iframe/youtube_player_iframe.dart';
 import '../models/trail.dart';
 import '../services/trail_progress_store.dart';
@@ -188,6 +189,38 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
     }
   }
 
+  Future<void> _openOnYoutube() async {
+    final url = _lesson.videoUrl;
+
+    if (url == null) return;
+
+    bool opened = false;
+
+    try {
+      opened = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+    } catch (_) {
+      opened = false;
+    }
+
+    if (opened || !mounted) return;
+
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(const SnackBar(content: Text('Não foi possível abrir o YouTube.')));
+  }
+
+  Widget _fallbackActions() {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 8,
+      alignment: WrapAlignment.center,
+      children: [
+        _buildSmallButton('Tentar de novo', _recreate),
+        _buildSmallButton('Abrir no YouTube', _openOnYoutube),
+      ],
+    );
+  }
+
   Future<void> _copy(String? text, String message) async {
     if (text == null) return;
 
@@ -294,7 +327,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       return _buildMessageBox(
         icon: Icons.error_outline,
         message: _errorMessage,
-        action: _buildSmallButton('Tentar de novo', _recreate),
+        action: _fallbackActions(),
       );
     }
 
@@ -302,7 +335,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
       return _buildMessageBox(
         icon: Icons.wifi_off_outlined,
         message: 'O vídeo demorou para iniciar. Verifique sua conexão e tente de novo.',
-        action: _buildSmallButton('Tentar de novo', _recreate),
+        action: _fallbackActions(),
       );
     }
 
@@ -507,7 +540,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Conteúdo de ${_trail.instructor}',
+            'Conteúdo de ${_lesson.author ?? _trail.instructor}',
             style: GoogleFonts.poppins(
               color: Styles.whitePrimary,
               fontSize: 13,
@@ -529,6 +562,7 @@ class _LessonPlayerScreenState extends State<LessonPlayerScreen> {
             spacing: 18,
             runSpacing: 4,
             children: [
+              _buildLinkAction('Abrir no YouTube', _openOnYoutube),
               _buildLinkAction('Copiar link do vídeo', () => _copy(_lesson.videoUrl, 'Link do vídeo copiado.')),
               if (playlist != null)
                 _buildLinkAction('Copiar link da playlist', () => _copy(playlist, 'Link da playlist copiado.')),

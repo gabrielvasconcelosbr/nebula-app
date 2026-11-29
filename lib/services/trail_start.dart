@@ -38,6 +38,18 @@ class TrailStartCalculator {
     );
   }
 
+  /// Ponto de partida para um nível já conhecido, como o resultado
+  /// do teste de nivelamento. Aqui não há teto pelas habilidades:
+  /// o teste mede o conhecimento direto.
+  TrailStart startAtLevel(Trail trail, SkillLevel level) {
+    if (trail.lessons.length < 3) {
+      return const TrailStart(level: SkillLevel.beginner, lessonIndex: 0);
+    }
+    return TrailStart(
+      level: level,
+      lessonIndex: _indexFor(level, trail.lessons.length),
+      );
+    }
   /// O teto do nível nesta trilha: a habilidade mais forte relacionada a ela.
   SkillLevel _levelAllowedBySkills(Trail trail, ResumeProfile profile) {
     final match = recommendTrails(profile, [trail]).first;

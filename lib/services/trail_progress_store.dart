@@ -131,6 +131,21 @@ class TrailProgressStore extends ChangeNotifier {
     await _persist();
   }
 
+  /// Marca como concluídas as primeiras [count] aulas da trilha, de uma vez.
+  /// Usado quando o perfil mostra que a pessoa já domina esse começo.
+  Future<void> skipFirstLessons(Trail trail, int count) async {
+    await ensureLoaded();
+
+    final skipped = trail.lessons.take(count).map((lesson) => lesson.id);
+
+    _started = {..._started, trail.id};
+    _lastActivity = {..._lastActivity, trail.id: _stamp};
+    _done = {..._done, ...skipped};
+    notifyListeners();
+
+    await _persist();
+  }
+
   Future<void> deleteLocalData(String uid) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_keyFor(uid));

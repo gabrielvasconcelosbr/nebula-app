@@ -11,6 +11,8 @@ import '../widgets/gradient_action_button.dart';
 import '../widgets/onboarding_step_bar.dart';
 import 'recommended_trails_screen.dart';
 import 'resume_skills_screen.dart';
+import '../services/analysis_failure.dart';
+import 'package:flutter/foundation.dart';
 
 enum _Phase { running, done, failed }
 
@@ -43,6 +45,9 @@ class _ResumeAnalysisScreenState extends State<ResumeAnalysisScreen> {
   double _progress = 0;
   int _step = 0;
   ResumeProfile? _profile;
+  AnalysisFailure? _failure;
+
+  bool get _canRetry => _failure?.canRetry ?? true;
 
   @override
   void initState() {
@@ -63,14 +68,18 @@ class _ResumeAnalysisScreenState extends State<ResumeAnalysisScreen> {
     _progress = 0;
     _step = 0;
     _profile = null;
+    _failure = null;
 
     _deadline = Timer(_timeout, () {
-      if (_phase == _Phase.running) _fail();
+      if (_phase == _Phase.running) _fail(TimeoutException('análise'));
     });
 
     _subscription = ResumeAnalysisService.instance.analyze(widget.file).listen(
       _onUpdate,
-      onError: (Object error) => _fail(),
+      onError: (Object error) {
+        if (kDebugMode) debugPrint('❌ ANÁLISE FALHOU: $error');
+        _fail(error);
+      },
     );
   }
 
@@ -105,11 +114,14 @@ class _ResumeAnalysisScreenState extends State<ResumeAnalysisScreen> {
     });
   }
 
-  void _fail() {
+  void _fail(Object error) {
     if (!mounted) return;
 
     _stop();
-    setState(() => _phase = _Phase.failed);
+    setState(() {
+      _phase = _Phase.failed;
+      _failure = AnalysisFailure.from(error);
+    });
   }
 
   void _cancel() {
@@ -258,10 +270,12 @@ class _ResumeAnalysisScreenState extends State<ResumeAnalysisScreen> {
 
   Widget _buildTexts() {
     final failed = _phase == _Phase.failed;
-    final title = failed ? 'Não conseguimos\nler seu currículo' : 'Conhecendo sua\ntrajetória…';
+    final title = failed 
+      ? (_failure?.title ?? 'Não conseguimos\nler seu currículo')
+      : 'Conhecendo sua\ntrajetória…';
     final subtitle = failed
-        ? 'Tente de novo ou continue com uma sugestão geral de trilha.'
-        : 'Estamos lendo seu currículo para preparar uma sugestão adequada ao seu nível.';
+      ? (_failure?.message ?? 'Tente de novo ou continue com uma sugestão geral de trilha.')
+      : 'Estamos lendo seu currículo para preparar uma sugestão adequada ao seu nível.';
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -481,8 +495,8 @@ class _ResumeAnalysisScreenState extends State<ResumeAnalysisScreen> {
         label = 'Revisar minhas habilidades';
         arrow = true;
       case _Phase.failed:
-        action = _retry;
-        label = 'Tentar de novo';
+        action = _canRetry ? _retry : _cancel;
+        label = _canRetry ? 'Tentar de novo' : 'Escolher outro arquivo';
         arrow = false;
     }
 

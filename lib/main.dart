@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:flutter/foundation.dart'
+    show LicenseEntryWithLineBreaks, LicenseRegistry, kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import './screens/login_screen.dart';
@@ -11,6 +13,9 @@ import './services/notes_store.dart';
 import './services/profile_store.dart';
 import './services/soft_skill_store.dart';
 import './services/trail_progress_store.dart';
+import 'package:pdfrx/pdfrx.dart';
+import './services/gemini_resume_analysis_service.dart';
+import './services/resume_analysis_service.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -31,7 +36,14 @@ void _registerFontLicenses() {
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   _registerFontLicenses();
+  await pdfrxFlutterInitialize();
   await Firebase.initializeApp();
+  await FirebaseAppCheck.instance.activate(
+    providerAndroid: kDebugMode
+        ? const AndroidDebugProvider()
+        : const AndroidPlayIntegrityProvider(),
+  );
+  ResumeAnalysisService.instance = const GeminiResumeAnalysisService();
   runApp(const MyApp());
 }
 
@@ -50,8 +62,9 @@ class _MyAppState extends State<MyApp> {
   void initState() {
     super.initState();
     _wasSignedIn = FirebaseAuth.instance.currentUser != null;
-    _authSubscription =
-        FirebaseAuth.instance.authStateChanges().listen(_onAuthChanged);
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen(
+      _onAuthChanged,
+    );
   }
 
   @override
@@ -80,9 +93,6 @@ class _MyAppState extends State<MyApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: navigatorKey,
-      home: const SplashScreen(),
-    );
+    return MaterialApp(navigatorKey: navigatorKey, home: const SplashScreen());
   }
 }

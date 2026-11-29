@@ -42,6 +42,9 @@ dependencies:
   path_provider: ^2.1.6
   file_picker: ^10.3.8
   youtube_player_iframe: 6.0.2
+  firebase_ai: ^5.2.0
+  firebase_app_check: ^0.5.2
+  pdfrx: ^3.0.0
   url_launcher: ^6.3.3
 
   # The following adds the Cupertino Icons font to your application.
@@ -71,7 +74,6 @@ flutter:
   assets:
     - assets/img/
     - assets/google_fonts/
-    - assets/video/
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -8,6 +8,11 @@ import '../styles.dart';
 import '../widgets/profile_header.dart';
 import '../widgets/trail_widgets.dart';
 import 'lesson_player_screen.dart';
+import '../models/resume_profile.dart';
+import '../services/placement_test.dart';
+import '../services/resume_profile_storage.dart';
+import '../services/trail_start.dart';
+import 'placement_test_screen.dart';
 
 class TrailDetailScreen extends StatefulWidget {
   final Trail trail;
@@ -23,13 +28,22 @@ class _TrailDetailScreenState extends State<TrailDetailScreen> {
 
   Trail get _trail => widget.trail;
 
+  ResumeProfile? _resumeProfile;
+
   @override
   void initState() {
     super.initState();
     TrailProgressStore.instance.ensureLoaded();
+    _loadResumeProfile();
   }
 
-  void _showNoVideo() {
+  Future<void> _loadResumeProfile() async {
+    final profile = await ResumeProfileStorage.load();
+    if (!mounted) return;
+    setState(() => _resumeProfile = profile);
+  }
+
+    void _showNoVideo() {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -67,6 +81,68 @@ class _TrailDetailScreenState extends State<TrailDetailScreen> {
     final lesson = nextLesson(_trail, store.isLessonDone) ?? _trail.lessons.first;
 
     await _openLesson(lesson);
+  }
+
+  void _showStartMessage(int lessonNumber) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('Pronto! Você começa pela aula $lessonNumber.')),
+      );
+  }
+
+  Future<void> _openPlacementTest() async {
+    final applied = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (context) => PlacementTestScreen(trail: _trail)),
+    );
+
+    if (applied != true || !mounted) return;
+
+    final next = nextLesson(_trail, TrailProgressStore.instance.isLessonDone);
+    _showStartMessage(next == null ? 1 : _trail.lessons.indexOf(next) + 1);
+  }
+
+  Future<void> _useResume() async {
+    final profile = _resumeProfile;
+    if (profile == null) return;
+
+    final start = const TrailStartCalculator().startFor(_trail, profile);
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Styles.bgGray,
+        title: Text(
+          start.skipsLessons ? 'Começar pela aula ${start.lessonNumber}?' : 'Começar do início?',
+          style: GoogleFonts.poppins(color: Styles.whitePrimary, fontSize: 18),
+        ),
+        content: Text(
+          start.skipsLessons
+              ? 'Pelo seu currículo, as ${start.lessonIndex} primeiras aulas serão '
+                  'marcadas como concluídas. Você pode desmarcar qualquer uma.'
+              : 'Seu currículo não mostra experiência neste assunto. '
+                  'Se você já conhece o conteúdo, o teste pode mostrar isso.',
+          style: GoogleFonts.poppins(color: Styles.graySecondary, fontSize: 14, height: 1.5),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancelar'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(start.skipsLessons ? 'Confirmar' : 'Começar do início'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true) return;
+
+    await TrailProgressStore.instance.skipFirstLessons(_trail, start.lessonIndex);
+    if (!mounted) return;
+    _showStartMessage(start.lessonNumber);
   }
 
   Future<void> _showLessonMenu(Lesson lesson) async {
@@ -264,6 +340,7 @@ class _TrailDetailScreenState extends State<TrailDetailScreen> {
           ),
         ),
         const SizedBox(height: 28),
+        if (!started && !completed) _buildPlacementCard(),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 26),
           child: _buildHeading('Aulas'),
@@ -282,6 +359,97 @@ class _TrailDetailScreenState extends State<TrailDetailScreen> {
         color: Styles.whitePrimary,
         fontSize: 17,
         fontWeight: FontWeight.w600,
+      ),
+    );
+  }
+
+  Widget _buildPlacementCard() {
+    final questions = const PlacementTest().questionsFor(_trail).length;
+    final hasTest = questions > 0;
+    final hasResume = _resumeProfile != null && !_resumeProfile!.isGeneric;
+
+    if (!hasTest && !hasResume) return const SizedBox.shrink();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(26, 0, 26, 28),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: const Color(0xFF252527),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: const Color(0xFF3C3C44)),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Já conhece esse assunto?',
+              style: GoogleFonts.poppins(
+                color: Styles.whitePrimary,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Descubra por onde começar e pule as aulas que você já domina.',
+              style: GoogleFonts.poppins(
+                color: Styles.graySecondary,
+                fontSize: 12,
+                fontWeight: FontWeight.w300,
+                height: 1.5,
+              ),
+            ),
+            const SizedBox(height: 14),
+            if (hasTest)
+              _buildPlacementButton(
+                'Fazer o teste ($questions perguntas)',
+                _openPlacementTest,
+                filled: true,
+              ),
+            if (hasTest && hasResume) const SizedBox(height: 10),
+            if (hasResume)
+              _buildPlacementButton('Usar meu currículo', _useResume, filled: false),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildPlacementButton(String label, VoidCallback onTap, {required bool filled}) {
+    return SizedBox(
+      width: double.infinity,
+      height: 42,
+      child: Material(
+        color: Colors.transparent,
+        child: Ink(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            gradient: filled
+                ? const LinearGradient(
+                    colors: [Styles.purplePrimary, Color(0xFF848CB8)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  )
+                : null,
+            border: filled ? null : Border.all(color: Styles.purpleLight),
+          ),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: Center(
+              child: Text(
+                label,
+                style: GoogleFonts.poppins(
+                  color: filled ? Styles.whitePrimary : Styles.purpleLight,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }

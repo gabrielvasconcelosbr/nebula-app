@@ -222,4 +222,24 @@ void main() {
       expect(store.progress(mobile), closeTo(2 / mobile.lessons.length, 0.0001));
     });
   });
+
+    group('aulas puladas pelo perfil', () {
+    test('marca as primeiras aulas como concluídas de uma vez', () async {
+      await store.skipFirstLessons(mobile, 3);
+
+      expect(store.isStarted('mobile'), isTrue);
+      expect(
+        mobile.lessons.take(3).every((lesson) => store.isLessonDone(lesson.id)),
+        isTrue,
+      );
+      expect(store.isLessonDone(mobile.lessons[3].id), isFalse);
+    });
+
+    test('pular zero aulas só inicia a trilha', () async {
+      await store.skipFirstLessons(mobile, 0);
+
+      expect(store.isStarted('mobile'), isTrue);
+      expect(store.isLessonDone(mobile.lessons.first.id), isFalse);
+    });
+  });
 }

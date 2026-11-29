@@ -15,6 +15,10 @@ import '../widgets/gradient_action_button.dart';
 import '../widgets/level_picker_sheet.dart';
 import '../widgets/onboarding_step_bar.dart';
 import '../widgets/trail_widgets.dart';
+import '../models/trail.dart';
+import '../services/trail_start.dart';
+import 'home_screen.dart';
+import 'trail_detail_screen.dart';
 
 class RecommendedTrailsScreen extends StatefulWidget {
   final ResumeProfile profile;
@@ -102,6 +106,48 @@ class _RecommendedTrailsScreenState extends State<RecommendedTrailsScreen> {
     }
 
     await StartFlow.go(context);
+  }
+
+  Future<void> _startTrail(Trail trail) async {
+    if (_finishing) return;
+
+    setState(() => _finishing = true);
+
+    final saved = await _persist();
+
+    if (!mounted) return;
+
+    if (!saved) {
+      setState(() => _finishing = false);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          const SnackBar(content: Text('Não foi possível salvar seu perfil. Tente novamente.')),
+        );
+      return;
+    }
+
+    final store = TrailProgressStore.instance;
+    await store.ensureLoaded();
+
+    // Só pula aulas numa trilha que a pessoa ainda não começou.
+    if (!store.isStarted(trail.id)) {
+      final start = const TrailStartCalculator()
+          .startFor(trail, _confirmed, level: _level);
+      await store.skipFirstLessons(trail, start.lessonIndex);
+    }
+
+    if (!mounted) return;
+
+    // A Home fica "por baixo": o botão voltar da trilha leva para a Home.
+    final navigator = Navigator.of(context);
+    navigator.pushAndRemoveUntil(
+      MaterialPageRoute(builder: (context) => const HomeScreen()),
+      (route) => false,
+    );
+    navigator.push(
+      MaterialPageRoute(builder: (context) => TrailDetailScreen(trail: trail)),
+    );
   }
 
   void _toggleCard(String id) {
@@ -796,10 +842,56 @@ class _RecommendedTrailsScreenState extends State<RecommendedTrailsScreen> {
               ),
             ),
           ],
-          if (expanded) _description(trail.description),
+          if (expanded) ...[
+            _description(trail.description),
+            const SizedBox(height: 14),
+            _startButton(trail),
+          ],
           if (started) _progressRow(store.progress(trail)),
         ],
       ),
+    );
+  }
+
+    Widget _startButton(Trail trail) {
+    final started = TrailProgressStore.instance.isStarted(trail.id);
+    final start = const TrailStartCalculator()
+        .startFor(trail, _confirmed, level: _level);
+
+    final String label;
+    if (started) {
+      label = 'Continuar trilha';
+    } else if (start.skipsLessons) {
+      label = 'Começar pela aula ${start.lessonNumber}';
+    } else {
+      label = 'Começar esta trilha';
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (!started && start.skipsLessons)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text(
+              'Pelo seu perfil, as ${start.lessonIndex} primeiras aulas serão '
+              'marcadas como concluídas. Você pode desmarcar qualquer uma.',
+              style: GoogleFonts.poppins(
+                color: Styles.graySecondary,
+                fontSize: 11,
+                fontWeight: FontWeight.w300,
+              ),
+            ),
+          ),
+        SizedBox(
+          width: double.infinity,
+          child: GradientActionButton(
+            label: label,
+            onPressed: _finishing ? null : () => _startTrail(trail),
+            showArrow: true,
+          ),
+        ),
+      ],
     );
   }
 

@@ -9,10 +9,15 @@ import 'profile_store.dart';
 import 'quiz_storage.dart';
 import 'resume_profile_storage.dart';
 import 'package:flutter/foundation.dart';
+import 'trail_progress_store.dart';
 
 /// ATALHO DE DESENVOLVIMENTO: true = abre direto na tela de upload do currículo.
 /// Só funciona em modo debug. LEMBRAR DE COLOCAR PRA FALSE EM TODO COMMIT!!!!!!!!!.
 const bool debugForceResumeFlow = false;
+
+/// ATALHO DE DESENVOLVIMENTO: true = junto com o atalho acima, apaga o
+/// progresso das trilhas da conta logada. LEMBRAR DE COLOCAR PRA FALSE EM TODO COMMIT!!!!!!!!!.
+const bool debugResetTrailProgress = false;
 
 class StartFlow {
   static bool _debugShortcutUsed = false;
@@ -27,6 +32,11 @@ class StartFlow {
 
     if (kDebugMode && debugForceResumeFlow && !_debugShortcutUsed) {
       _debugShortcutUsed = true;
+
+      final uid = AuthService.currentUser?.uid;
+      if (debugResetTrailProgress && uid != null) {
+        await TrailProgressStore.instance.deleteLocalData(uid);
+      }
       return const ResumeUploadScreen();
     }
 

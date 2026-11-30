@@ -19,6 +19,7 @@
   <a href="#-documentação">Documentação</a> ·
   <a href="#-funcionalidades">Funcionalidades</a> ·
   <a href="#-análise-de-currículo-com-ia">Análise de currículo</a> ·
+  <a href="#-ponto-de-partida-e-nivelamento">Nivelamento</a> ·
   <a href="#-começando">Começando</a> ·
   <a href="#-testes">Testes</a> ·
   <a href="#-como-contribuir">Como contribuir</a>
@@ -33,13 +34,15 @@
 >
 > **[📖 Abrir a documentação do Nebula](https://claude.ai/artifact/Kfq1ZvXk1Ky8JSiDpjNZxZ)**
 >
-> 🗓️ **Última atualização da documentação:** 27/11/2026
+> 🗓️ **Última atualização da documentação:** 27/11/2026 · **README atualizado em:** 30/11/2026
 
 ---
 
 ## 🪐 Sobre o Nebula
 
-O Nebula é um app de estudos em tecnologia que **monta a trilha de cada pessoa a partir de quem ela já é**. Em vez de todo mundo começar do zero, o app lê o currículo do usuário, identifica as habilidades e o nível dele e recomenda trilhas de estudo, com o objetivo de começar cada trilha no ponto certo.
+O Nebula é um app de estudos em tecnologia que **monta a trilha de cada pessoa a partir de quem ela já é**. Em vez de todo mundo começar do zero, o app lê o currículo do usuário, identifica as habilidades e o nível dele, recomenda trilhas de estudo e **começa cada trilha no ponto certo**, pulando as aulas que a pessoa já domina.
+
+Em qualquer curso, a pessoa também pode descobrir por onde começar com um **teste de nivelamento** de 12 perguntas.
 
 Quem preferir não enviar o currículo responde a um **quiz rápido** sobre perfil, área de interesse, nível, tempo disponível, objetivo e humor ao estudar.
 
@@ -55,7 +58,7 @@ Quem preferir não enviar o currículo responde a um **quiz rápido** sobre perf
     </td>
     <td width="50%" valign="top">
       <h3>🗺️ Trilhas de estudo</h3>
-      Quatro trilhas com 10 aulas cada: <b>UX Design</b>, <b>Mobile Dev (Flutter)</b>, <b>Game Dev</b> e <b>API REST</b>, com progresso salvo por usuário.
+      Quatro cursos em vídeo: <b>UX Design</b> (30 aulas), <b>Mobile Dev com Flutter</b> (25), <b>Game Dev com Unity</b> (71) e <b>API REST</b> (10), com player próprio e progresso salvo por usuário.
     </td>
   </tr>
   <tr>
@@ -66,6 +69,16 @@ Quem preferir não enviar o currículo responde a um **quiz rápido** sobre perf
     <td width="50%" valign="top">
       <h3>💬 Soft skills</h3>
       Conteúdos sobre carreira, LinkedIn e networking para desenvolver habilidades comportamentais.
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>🚀 Começar no ponto certo</h3>
+      Depois da análise, o botão "Começar pela aula X" abre a trilha escolhida já no ponto indicado para o nível da pessoa.
+    </td>
+    <td width="50%" valign="top">
+      <h3>🎯 Nivelamento por curso</h3>
+      Em qualquer curso não iniciado, a pessoa descobre por onde começar pelo currículo ou por um teste de 12 perguntas.
     </td>
   </tr>
   <tr>
@@ -118,6 +131,35 @@ flowchart TD
 
 ---
 
+## 🎯 Ponto de partida e nivelamento
+
+O Nebula divide cada curso em **terços** e usa o nível da pessoa para decidir onde ela começa:
+
+| Nível | Começa em | Exemplo (UX Design, 30 aulas) |
+| --- | --- | --- |
+| Iniciante | Aula 1 | Aula 1 |
+| Intermediário | Pula o 1º terço | Aula 11 |
+| Avançado | Pula os dois primeiros terços | Aula 21 |
+
+As aulas puladas são marcadas como concluídas, e a pessoa pode desmarcar qualquer uma. O nível pode vir de dois lugares:
+
+**Pelo currículo.** O nível geral vem do tempo de experiência prática, mas tem um **teto por curso**: a habilidade mais forte relacionada àquele curso. Alguém com estágio em outra área, sem nenhuma habilidade de jogos, começa o Game Dev na aula 1. A regra fica em `lib/services/trail_start.dart`.
+
+**Pelo teste de nivelamento.** São 12 perguntas por curso, 6 sobre cada um dos dois primeiros terços:
+
+| Tipo | Por terço | Como é corrigida |
+| --- | --- | --- |
+| Escolha única | 4 | Pela opção marcada |
+| Múltipla escolha | 1 | Só conta se marcar exatamente as opções certas |
+| Resposta aberta | 1 | Comparada com as respostas aceitas, ignorando maiúsculas, acentos e espaços; em código, todos os espaços e o ponto e vírgula |
+
+Para pular um terço, a pessoa pode errar **no máximo uma** pergunta dele, e os terços são avaliados em ordem. Todas as perguntas têm a opção "Não sei", que conta como erro. As perguntas ficam em `lib/data/placement_questions_data.dart`.
+
+> [!NOTE]
+> As respostas abertas são corrigidas pelo próprio app, sem IA: o resultado é instantâneo, funciona sem internet e é sempre o mesmo para a mesma resposta. Se houver outra forma comum de escrever uma resposta certa, inclua-a em `acceptedAnswers`.
+
+---
+
 ## 🧰 Tecnologias
 
 | Categoria | Ferramentas |
@@ -129,6 +171,7 @@ flowchart TD
 | Leitura de PDF | pdfrx (PDFium) |
 | Armazenamento local | shared_preferences, flutter_secure_storage |
 | Arquivos e imagens | file_picker, image_picker, path_provider |
+| Vídeos e links | youtube_player_iframe, url_launcher |
 | Qualidade | flutter_test, flutter_lints |
 
 ---
@@ -165,7 +208,11 @@ A análise de currículo só funciona em aparelhos autorizados. Na primeira vez 
 > O token pertence à **instalação do app**. Desinstalar o app, limpar os dados ou trocar de celular gera um token novo, que também precisa ser cadastrado. **Nunca** coloque o token no código nem o compartilhe em grupos ou issues.
 
 > [!TIP]
-> Para abrir o app direto na tela de upload do currículo durante o desenvolvimento, troque `debugForceResumeFlow` para `true` em `lib/services/start_flow.dart` e aperte `R` no terminal. Volte para `false` antes de fazer commit.
+> **Atalhos de desenvolvimento** em `lib/services/start_flow.dart` (só funcionam em modo debug):
+> - `debugForceResumeFlow = true` abre o app direto na tela de upload do currículo.
+> - `debugResetTrailProgress = true`, junto com o anterior, zera o progresso das trilhas da conta logada.
+>
+> Aperte `R` no terminal para aplicar. **Volte os dois para `false` antes de fazer commit.**
 
 ---
 
@@ -183,7 +230,9 @@ Os testes rodam no próprio computador, sem precisar do celular. Alguns dos prin
 | `resume_ai_parser_test.dart` | A resposta da IA respeita as regras do app |
 | `experience_level_test.dart` | O nível é calculado corretamente pelos períodos de experiência |
 | `analysis_failure_test.dart` | Cada tipo de erro mostra a mensagem certa ao usuário |
-| `lesson_link_test.dart` | O perfil salva e carrega as ligações entre aulas e habilidades |
+| `trail_start_test.dart` | O ponto de partida respeita o nível e o teto pelas habilidades |
+| `placement_test_test.dart` | O banco de perguntas está completo e cada tipo de resposta é corrigido certo |
+| `trail_progress_store_test.dart` | O progresso das trilhas, incluindo as aulas puladas |
 
 ---
 
@@ -211,8 +260,11 @@ docs/assets/     # Imagens usadas neste README
 - [x] Análise com Gemini protegida pelo App Check
 - [x] Nível calculado pelo tempo de experiência
 - [x] Mensagens de erro específicas para cada falha
-- [ ] Aula inicial de cada trilha de acordo com o currículo *(abordagem em definição)*
-- [ ] Ajustes finais com o protótipo do Figma
+- [x] Aula inicial de cada trilha de acordo com o nível
+- [x] Botão "Começar pela aula X" na tela de trilhas recomendadas
+- [x] Nivelamento por curso, pelo currículo ou por teste de 12 perguntas
+- [ ] Revisão das perguntas do nivelamento por quem conhece cada assunto
+- [ ] Repaginação da tela de trilhas recomendadas *(proposta em aprovação)*
 
 ---
 

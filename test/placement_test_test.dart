@@ -105,4 +105,87 @@ void main() {
 
     expect(start.lessonIndex, mobile.lessons.length * 2 ~/ 3);
   });
+
+  group('correção por tipo', () {
+    const single = PlacementQuestion(
+      trailId: 'x',
+      block: 1,
+      prompt: 'Escolha única',
+      options: ['A', 'B', 'C', 'D'],
+      correctIndex: 2,
+    );
+    const multiple = PlacementQuestion.multiple(
+      trailId: 'x',
+      block: 1,
+      prompt: 'Múltipla escolha',
+      options: ['A', 'B', 'C', 'D'],
+      correctIndexes: [0, 3],
+    );
+    const openText = PlacementQuestion.open(
+      trailId: 'x',
+      block: 1,
+      prompt: 'O que significa a sigla CSD?',
+      acceptedAnswers: ['Certezas, Suposições e Dúvidas'],
+    );
+    const openCode = PlacementQuestion.open(
+      trailId: 'x',
+      block: 1,
+      prompt: 'Complete o comando',
+      acceptedAnswers: ['flutter create'],
+      isCode: true,
+    );
+
+    test('escolha única', () {
+      expect(test_.isCorrect(single, 2), isTrue);
+      expect(test_.isCorrect(single, 1), isFalse);
+      expect(test_.isCorrect(single, null), isFalse);
+    });
+
+    test('múltipla escolha exige exatamente as opções certas', () {
+      expect(test_.isCorrect(multiple, {0, 3}), isTrue);
+      expect(test_.isCorrect(multiple, {3, 0}), isTrue);
+      expect(test_.isCorrect(multiple, {0}), isFalse);
+      expect(test_.isCorrect(multiple, {0, 1, 3}), isFalse);
+      expect(test_.isCorrect(multiple, <int>{}), isFalse);
+    });
+
+    test('resposta aberta ignora maiúsculas, acentos, espaços e ponto final', () {
+      expect(test_.isCorrect(openText, '  certezas, suposicoes   e duvidas. '), isTrue);
+      expect(test_.isCorrect(openText, 'Certezas e Dúvidas'), isFalse);
+      expect(test_.isCorrect(openText, ''), isFalse);
+    });
+
+    test('resposta de código ignora todos os espaços e o ponto e vírgula', () {
+      expect(test_.isCorrect(openCode, 'Flutter  Create;'), isTrue);
+      expect(test_.isCorrect(openCode, 'flutter new'), isFalse);
+    });
+  });
+
+  test('com 6 perguntas por terço, passa quem erra no máximo uma', () {
+    final questions = [
+      for (var block = 1; block <= 2; block++)
+        for (var i = 0; i < 6; i++)
+          PlacementQuestion(
+            trailId: 'x',
+            block: block,
+            prompt: 'Pergunta $block.$i',
+            options: const ['A', 'B', 'C', 'D'],
+            correctIndex: 0,
+          ),
+    ];
+
+    Map<PlacementQuestion, Object?> rightIn(int block1, int block2) {
+      var r1 = 0;
+      var r2 = 0;
+      return {
+        for (final q in questions)
+          q: (q.block == 1 ? r1++ < block1 : r2++ < block2) ? 0 : 1,
+      };
+    }
+
+    expect(test_.levelFrom(questions, rightIn(6, 6)), SkillLevel.advanced);
+    expect(test_.levelFrom(questions, rightIn(5, 5)), SkillLevel.advanced);
+    expect(test_.levelFrom(questions, rightIn(5, 4)), SkillLevel.intermediate);
+    expect(test_.levelFrom(questions, rightIn(4, 6)), SkillLevel.beginner);
+  });
 }

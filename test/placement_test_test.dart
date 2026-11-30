@@ -6,46 +6,88 @@ import 'package:flutter101/services/placement_test.dart';
 import 'package:flutter101/services/trail_start.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// A resposta certa de uma pergunta, no formato do tipo dela.
+Object? _right(PlacementQuestion question) {
+  return switch (question.type) {
+    QuestionType.single => question.correctIndex,
+    QuestionType.multiple => question.correctIndexes.toSet(),
+    QuestionType.open => question.acceptedAnswers.first,
+  };
+}
+
 void main() {
   const test_ = PlacementTest();
   final mobile = trails.firstWhere((trail) => trail.id == 'mobile');
   final questions = test_.questionsFor(mobile);
 
-  /// Responde certo as perguntas indicadas e erra as outras.
-  Map<PlacementQuestion, int?> answer({
+  /// Responde certo as primeiras perguntas de cada terço e "Não sei" nas outras.
+  Map<PlacementQuestion, Object?> answer({
     required int rightInBlock1,
     required int rightInBlock2,
   }) {
-    final answers = <PlacementQuestion, int?>{};
     var right1 = 0;
     var right2 = 0;
 
-    for (final question in questions) {
-      final wrong = (question.correctIndex + 1) % question.options.length;
-      if (question.block == 1) {
-        answers[question] = right1++ < rightInBlock1 ? question.correctIndex : wrong;
-      } else {
-        answers[question] = right2++ < rightInBlock2 ? question.correctIndex : wrong;
-      }
-    }
-
-    return answers;
+    return {
+      for (final question in questions)
+        question: (question.block == 1 ? right1++ < rightInBlock1 : right2++ < rightInBlock2)
+            ? _right(question)
+            : null,
+    };
   }
 
   group('banco de perguntas', () {
-    test('toda trilha tem 3 perguntas em cada terço', () {
+    test('toda trilha tem 6 perguntas em cada terço, nos três tipos', () {
       for (final trail in trails) {
         final mine = test_.questionsFor(trail);
-        expect(mine.where((q) => q.block == 1).length, 3, reason: trail.id);
-        expect(mine.where((q) => q.block == 2).length, 3, reason: trail.id);
+
+        for (final block in [1, 2]) {
+          final inBlock = mine.where((q) => q.block == block).toList();
+          final reason = '${trail.id}, terço $block';
+
+          expect(inBlock.length, 6, reason: reason);
+          expect(inBlock.where((q) => q.type == QuestionType.single).length, 4, reason: reason);
+          expect(inBlock.where((q) => q.type == QuestionType.multiple).length, 1, reason: reason);
+          expect(inBlock.where((q) => q.type == QuestionType.open).length, 1, reason: reason);
+        }
       }
     });
 
-    test('toda pergunta tem 4 opções diferentes e uma resposta válida', () {
+    test('perguntas com opções têm 4 opções diferentes', () {
       for (final question in placementQuestions) {
+        if (question.type == QuestionType.open) continue;
+
         expect(question.options.length, 4, reason: question.prompt);
         expect(question.options.toSet().length, 4, reason: question.prompt);
+      }
+    });
+
+    test('escolha única tem uma resposta válida', () {
+      for (final question in placementQuestions) {
+        if (question.type != QuestionType.single) continue;
+
         expect(question.correctIndex, inInclusiveRange(0, 3), reason: question.prompt);
+      }
+    });
+
+    test('múltipla escolha tem pelo menos 2 respostas certas, válidas e sem repetição', () {
+      for (final question in placementQuestions) {
+        if (question.type != QuestionType.multiple) continue;
+
+        final indexes = question.correctIndexes;
+        expect(indexes.length, greaterThanOrEqualTo(2), reason: question.prompt);
+        expect(indexes.toSet().length, indexes.length, reason: question.prompt);
+        expect(indexes.every((i) => i >= 0 && i < 4), isTrue, reason: question.prompt);
+      }
+    });
+
+    test('resposta aberta tem respostas aceitas e reconhece a primeira delas', () {
+      for (final question in placementQuestions) {
+        if (question.type != QuestionType.open) continue;
+
+        expect(question.acceptedAnswers, isNotEmpty, reason: question.prompt);
+        expect(test_.isCorrect(question, question.acceptedAnswers.first), isTrue,
+            reason: question.prompt);
       }
     });
 
@@ -57,37 +99,25 @@ void main() {
 
   group('resultado', () {
     test('acertar tudo dá Avançado', () {
-      final level = test_.levelFrom(
-        questions,
-        answer(rightInBlock1: 3, rightInBlock2: 3),
-      );
+      final level = test_.levelFrom(questions, answer(rightInBlock1: 6, rightInBlock2: 6));
 
       expect(level, SkillLevel.advanced);
     });
 
     test('passar só no 1º terço dá Intermediário', () {
-      final level = test_.levelFrom(
-        questions,
-        answer(rightInBlock1: 3, rightInBlock2: 1),
-      );
+      final level = test_.levelFrom(questions, answer(rightInBlock1: 6, rightInBlock2: 2));
 
       expect(level, SkillLevel.intermediate);
     });
 
-    test('2 de 3 já passa no terço', () {
-      final level = test_.levelFrom(
-        questions,
-        answer(rightInBlock1: 2, rightInBlock2: 0),
-      );
+    test('errar uma pergunta ainda passa no terço', () {
+      final level = test_.levelFrom(questions, answer(rightInBlock1: 5, rightInBlock2: 0));
 
       expect(level, SkillLevel.intermediate);
     });
 
     test('acertar o 2º terço sem passar no 1º não pula nada', () {
-      final level = test_.levelFrom(
-        questions,
-        answer(rightInBlock1: 1, rightInBlock2: 3),
-      );
+      final level = test_.levelFrom(questions, answer(rightInBlock1: 4, rightInBlock2: 6));
 
       expect(level, SkillLevel.beginner);
     });
@@ -97,13 +127,6 @@ void main() {
 
       expect(test_.levelFrom(questions, answers), SkillLevel.beginner);
     });
-  });
-
-  test('o resultado vira a aula inicial pela mesma regra dos terços', () {
-    const calculator = TrailStartCalculator();
-    final start = calculator.startAtLevel(mobile, SkillLevel.advanced);
-
-    expect(start.lessonIndex, mobile.lessons.length * 2 ~/ 3);
   });
 
   group('correção por tipo', () {
@@ -161,31 +184,10 @@ void main() {
     });
   });
 
-  test('com 6 perguntas por terço, passa quem erra no máximo uma', () {
-    final questions = [
-      for (var block = 1; block <= 2; block++)
-        for (var i = 0; i < 6; i++)
-          PlacementQuestion(
-            trailId: 'x',
-            block: block,
-            prompt: 'Pergunta $block.$i',
-            options: const ['A', 'B', 'C', 'D'],
-            correctIndex: 0,
-          ),
-    ];
+  test('o resultado vira a aula inicial pela mesma regra dos terços', () {
+    const calculator = TrailStartCalculator();
+    final start = calculator.startAtLevel(mobile, SkillLevel.advanced);
 
-    Map<PlacementQuestion, Object?> rightIn(int block1, int block2) {
-      var r1 = 0;
-      var r2 = 0;
-      return {
-        for (final q in questions)
-          q: (q.block == 1 ? r1++ < block1 : r2++ < block2) ? 0 : 1,
-      };
-    }
-
-    expect(test_.levelFrom(questions, rightIn(6, 6)), SkillLevel.advanced);
-    expect(test_.levelFrom(questions, rightIn(5, 5)), SkillLevel.advanced);
-    expect(test_.levelFrom(questions, rightIn(5, 4)), SkillLevel.intermediate);
-    expect(test_.levelFrom(questions, rightIn(4, 6)), SkillLevel.beginner);
+    expect(start.lessonIndex, mobile.lessons.length * 2 ~/ 3);
   });
 }

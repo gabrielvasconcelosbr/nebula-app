@@ -2,8 +2,10 @@ import '../models/placement_question.dart';
 
 /// Perguntas do teste de nivelamento.
 /// Bloco 1: assuntos do 1º terço das aulas. Bloco 2: do 2º terço.
+/// Cada bloco tem 4 perguntas de escolha única, 1 de múltipla escolha
+/// e 1 de resposta aberta.
 const List<PlacementQuestion> placementQuestions = [
-  // ---------- UX Design ----------
+  // ======================= UX Design · 1º terço =======================
   PlacementQuestion(
     trailId: 'ux',
     block: 1,
@@ -42,6 +44,39 @@ const List<PlacementQuestion> placementQuestions = [
   ),
   PlacementQuestion(
     trailId: 'ux',
+    block: 1,
+    prompt: 'Qual profissional cuida dos textos da interface, como botões e mensagens de erro?',
+    options: [
+      'UX Researcher',
+      'UI Designer',
+      'Product Manager',
+      'UX Writer',
+    ],
+    correctIndex: 3,
+  ),
+  PlacementQuestion.multiple(
+    trailId: 'ux',
+    block: 1,
+    prompt: 'Quais destas atividades fazem parte do trabalho de UX? Marque todas que se aplicam.',
+    options: [
+      'Entender as necessidades dos usuários',
+      'Configurar o servidor de banco de dados',
+      'Testar se as pessoas conseguem usar o produto',
+      'Definir o preço de venda do produto',
+    ],
+    correctIndexes: [0, 2],
+  ),
+  PlacementQuestion.open(
+    trailId: 'ux',
+    block: 1,
+    prompt: 'Complete: UX é a sigla, em inglês, de "User ______".',
+    acceptedAnswers: ['Experience', 'User Experience', 'Experiência'],
+    placeholder: 'Digite a palavra que falta',
+  ),
+
+  // ======================= UX Design · 2º terço =======================
+  PlacementQuestion(
+    trailId: 'ux',
     block: 2,
     prompt: 'Qual destas é uma das 10 heurísticas de usabilidade de Jakob Nielsen?',
     options: [
@@ -76,8 +111,39 @@ const List<PlacementQuestion> placementQuestions = [
     ],
     correctIndex: 1,
   ),
+  PlacementQuestion(
+    trailId: 'ux',
+    block: 2,
+    prompt: 'No Design Thinking, qual etapa vem logo depois de definir o problema?',
+    options: [
+      'Teste',
+      'Lançamento',
+      'Ideação',
+      'Empatia',
+    ],
+    correctIndex: 2,
+  ),
+  PlacementQuestion.multiple(
+    trailId: 'ux',
+    block: 2,
+    prompt: 'Quais destes são métodos de pesquisa qualitativa? Marque todos que se aplicam.',
+    options: [
+      'Entrevista em profundidade',
+      'Teste de usabilidade moderado',
+      'Questionário com milhares de respostas',
+      'Análise de métricas de acesso',
+    ],
+    correctIndexes: [0, 1],
+  ),
+  PlacementQuestion.open(
+    trailId: 'ux',
+    block: 2,
+    prompt: 'Quantas são as heurísticas de usabilidade de Jakob Nielsen? Responda com um número.',
+    acceptedAnswers: ['10', 'dez'],
+    placeholder: 'Digite o número',
+  ),
 
-  // ---------- Mobile Dev ----------
+  // ======================= Mobile Dev · 1º terço =======================
   PlacementQuestion(
     trailId: 'mobile',
     block: 1,
@@ -111,6 +177,30 @@ const List<PlacementQuestion> placementQuestions = [
   ),
   PlacementQuestion(
     trailId: 'mobile',
+    block: 1,
+    prompt: 'Qual comando roda o app Flutter no emulador ou no celular conectado?',
+    options: ['flutter start', 'flutter build', 'flutter open', 'flutter run'],
+    correctIndex: 3,
+  ),
+  PlacementQuestion.multiple(
+    trailId: 'mobile',
+    block: 1,
+    prompt: 'Quais destes são widgets do Flutter? Marque todos que se aplicam.',
+    options: ['Text', 'Activity', 'Column', 'ViewController'],
+    correctIndexes: [0, 2],
+  ),
+  PlacementQuestion.open(
+    trailId: 'mobile',
+    block: 1,
+    prompt: 'Complete a primeira linha da função principal de um app Dart:\n\n______ main() {',
+    acceptedAnswers: ['void'],
+    isCode: true,
+    placeholder: 'Digite a palavra que falta',
+  ),
+
+  // ======================= Mobile Dev · 2º terço =======================
+  PlacementQuestion(
+    trailId: 'mobile',
     block: 2,
     prompt: 'Para que serve uma classe de modelo (model) num app Flutter?',
     options: [
@@ -135,8 +225,31 @@ const List<PlacementQuestion> placementQuestions = [
     options: ['Column', 'Container', 'Form', 'AppBar'],
     correctIndex: 2,
   ),
+  PlacementQuestion(
+    trailId: 'mobile',
+    block: 2,
+    prompt: 'Qual widget permite que a pessoa digite um texto, como um nome ou um e-mail?',
+    options: ['TextField', 'Text', 'AppBar', 'Divider'],
+    correctIndex: 0,
+  ),
+  PlacementQuestion.multiple(
+    trailId: 'mobile',
+    block: 2,
+    prompt: 'Quais propriedades do BoxDecoration ajudam a estilizar um Container? Marque todas que se aplicam.',
+    options: ['onPressed', 'gradient', 'itemCount', 'borderRadius'],
+    correctIndexes: [1, 3],
+  ),
+  PlacementQuestion.open(
+    trailId: 'mobile',
+    block: 2,
+    prompt: 'Complete o validador que mostra um erro quando o campo está vazio:\n\n'
+        "if (value == null || value.______) return 'Campo obrigatório';",
+    acceptedAnswers: ['isEmpty'],
+    isCode: true,
+    placeholder: 'Digite o que falta',
+  ),
 
-  // ---------- API REST ----------
+  // ======================= API REST · 1º terço =======================
   PlacementQuestion(
     trailId: 'api',
     block: 1,
@@ -163,6 +276,39 @@ const List<PlacementQuestion> placementQuestions = [
     options: ['MP3', 'PDF', 'EXE', 'JSON'],
     correctIndex: 3,
   ),
+  PlacementQuestion(
+    trailId: 'api',
+    block: 1,
+    prompt: 'Em REST, o que é um recurso?',
+    options: [
+      'O servidor onde a API roda',
+      'A senha de acesso à API',
+      'Uma informação exposta pela API e identificada por uma URI, como um usuário ou um pedido',
+      'Um tipo de status code',
+    ],
+    correctIndex: 2,
+  ),
+  PlacementQuestion.multiple(
+    trailId: 'api',
+    block: 1,
+    prompt: 'Quais destes elementos fazem parte de uma requisição HTTP? Marque todos que se aplicam.',
+    options: [
+      'O método, como GET ou POST',
+      'Os cabeçalhos (headers)',
+      'A tabela do banco de dados',
+      'A URL do recurso',
+    ],
+    correctIndexes: [0, 1, 3],
+  ),
+  PlacementQuestion.open(
+    trailId: 'api',
+    block: 1,
+    prompt: 'Qual é a sigla do protocolo usado para transferir dados na web e nas APIs REST?',
+    acceptedAnswers: ['HTTP', 'HTTPS'],
+    placeholder: 'Digite a sigla',
+  ),
+
+  // ======================= API REST · 2º terço =======================
   PlacementQuestion(
     trailId: 'api',
     block: 2,
@@ -194,8 +340,34 @@ const List<PlacementQuestion> placementQuestions = [
     ],
     correctIndex: 0,
   ),
+  PlacementQuestion(
+    trailId: 'api',
+    block: 2,
+    prompt: 'Qual método HTTP é usado para buscar dados, sem alterá-los?',
+    options: ['POST', 'PUT', 'DELETE', 'GET'],
+    correctIndex: 3,
+  ),
+  PlacementQuestion.multiple(
+    trailId: 'api',
+    block: 2,
+    prompt: 'Quais destes status codes indicam sucesso? Marque todos que se aplicam.',
+    options: [
+      '200 OK',
+      '404 Not Found',
+      '201 Created',
+      '500 Internal Server Error',
+    ],
+    correctIndexes: [0, 2],
+  ),
+  PlacementQuestion.open(
+    trailId: 'api',
+    block: 2,
+    prompt: 'Qual status code indica que o recurso não foi encontrado? Responda com o número.',
+    acceptedAnswers: ['404'],
+    placeholder: 'Digite o número',
+  ),
 
-  // ---------- Game Dev ----------
+  // ======================= Game Dev · 1º terço =======================
   PlacementQuestion(
     trailId: 'game',
     block: 1,
@@ -222,6 +394,31 @@ const List<PlacementQuestion> placementQuestions = [
     ],
     correctIndex: 3,
   ),
+  PlacementQuestion(
+    trailId: 'game',
+    block: 1,
+    prompt: 'Em C#, qual tipo de variável guarda um texto?',
+    options: ['int', 'string', 'bool', 'float'],
+    correctIndex: 1,
+  ),
+  PlacementQuestion.multiple(
+    trailId: 'game',
+    block: 1,
+    prompt: 'Quais destes são operadores lógicos do C#? Marque todos que se aplicam.',
+    options: ['&&', '++', '||', '=>'],
+    correctIndexes: [0, 2],
+  ),
+  PlacementQuestion.open(
+    trailId: 'game',
+    block: 1,
+    prompt: 'Complete a declaração de uma variável inteira chamada vidas, com o valor 3:\n\n'
+        '______ vidas = 3;',
+    acceptedAnswers: ['int'],
+    isCode: true,
+    placeholder: 'Digite o tipo',
+  ),
+
+  // ======================= Game Dev · 2º terço =======================
   PlacementQuestion(
     trailId: 'game',
     block: 2,
@@ -252,5 +449,28 @@ const List<PlacementQuestion> placementQuestions = [
       'Escrever comentários no código',
     ],
     correctIndex: 2,
+  ),
+  PlacementQuestion(
+    trailId: 'game',
+    block: 2,
+    prompt: 'Qual componente do Unity guarda a posição, a rotação e a escala de um objeto?',
+    options: ['Rigidbody', 'Collider', 'AudioSource', 'Transform'],
+    correctIndex: 3,
+  ),
+  PlacementQuestion.multiple(
+    trailId: 'game',
+    block: 2,
+    prompt: 'Para um objeto 2D se mover com física e colidir com outros, quais componentes ele precisa? Marque todos que se aplicam.',
+    options: ['Rigidbody2D', 'AudioSource', 'BoxCollider2D', 'Light'],
+    correctIndexes: [0, 2],
+  ),
+  PlacementQuestion.open(
+    trailId: 'game',
+    block: 2,
+    prompt: 'Complete o método que o Unity chama quando dois objetos 2D colidem:\n\n'
+        'void ______(Collision2D collision)',
+    acceptedAnswers: ['OnCollisionEnter2D'],
+    isCode: true,
+    placeholder: 'Digite o nome do método',
   ),
 ];

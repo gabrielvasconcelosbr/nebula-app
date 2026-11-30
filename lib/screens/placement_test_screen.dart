@@ -24,9 +24,20 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
   static const PlacementTest _test = PlacementTest();
   static const int _dontKnow = -1;
   static const Color _lineColor = Color(0xFF3C3C44);
+  static const Color _fieldColor = Color(0xFF252527);
+  static const Color _codeBackground = Color(0xFF141416);
+  static const TextStyle _codeStyle = TextStyle(
+    fontFamily: 'monospace',
+    fontFamilyFallback: ['Courier New', 'Courier'],
+    fontSize: 14,
+    height: 1.5,
+    color: Styles.whitePrimary,
+  );
 
   late final List<PlacementQuestion> _questions = _test.questionsFor(widget.trail);
-  final Map<PlacementQuestion, int?> _answers = {};
+  final Map<PlacementQuestion, Object?> _answers = {};
+  final TextEditingController _textController = TextEditingController();
+  final Set<int> _marked = {};
   int _index = 0;
   int? _selected;
   bool _busy = false;
@@ -34,8 +45,10 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
 
   bool get _finished => _index >= _questions.length;
 
+  PlacementQuestion get _current => _questions[_index];
+
   int get _correctCount {
-    return _questions.where((q) => _answers[q] == q.correctIndex).length;
+    return _questions.where((q) => _test.isCorrect(q, _answers[q])).length;
   }
 
   TrailStart get _result {
@@ -43,24 +56,81 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
     return const TrailStartCalculator().startAtLevel(widget.trail, level);
   }
 
-  Future<void> _choose(int option) async {
-    if (_busy) return;
+  @override
+  void initState() {
+    super.initState();
+    // Redesenha a tela ao digitar, para acender ou apagar o botão "Confirmar".
+    _textController.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _textController.dispose();
+    super.dispose();
+  }
+
+  /// Prepara a pergunta atual, trazendo de volta a resposta já dada, se houver.
+  void _loadCurrent() {
+    _selected = null;
+    _marked.clear();
+    _textController.clear();
+
+    if (_finished) return;
+
+    final previous = _answers[_current];
+    if (previous is Set<int>) _marked.addAll(previous);
+    if (previous is String) _textController.text = previous;
+  }
+
+  Future<void> _advance(Object? answer) async {
+    FocusScope.of(context).unfocus();
 
     setState(() {
       _busy = true;
-      _selected = option;
-      _answers[_questions[_index]] = option == _dontKnow ? null : option;
+      _answers[_current] = answer;
     });
 
-    // Uma pausa curta para a pessoa ver a opção marcada.
+    // Uma pausa curta para a pessoa ver a resposta marcada.
     await Future.delayed(const Duration(milliseconds: 250));
     if (!mounted) return;
 
     setState(() {
       _index++;
-      _selected = null;
       _busy = false;
+      _loadCurrent();
     });
+  }
+
+  void _chooseSingle(int option) {
+    if (_busy) return;
+
+    setState(() => _selected = option);
+    _advance(option == _dontKnow ? null : option);
+  }
+
+  void _toggleMarked(int option) {
+    if (_busy) return;
+
+    setState(() {
+      if (!_marked.remove(option)) _marked.add(option);
+    });
+  }
+
+  void _confirmMultiple() {
+    if (_busy || _marked.isEmpty) return;
+    _advance(Set<int>.of(_marked));
+  }
+
+  void _confirmOpen() {
+    if (_busy || _textController.text.trim().isEmpty) return;
+    _advance(_textController.text);
+  }
+
+  void _answerDontKnow() {
+    if (_busy) return;
+
+    setState(() => _selected = _dontKnow);
+    _advance(null);
   }
 
   void _back() {
@@ -71,9 +141,10 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
       return;
     }
 
+    FocusScope.of(context).unfocus();
     setState(() {
       _index--;
-      _selected = null;
+      _loadCurrent();
     });
   }
 
@@ -81,7 +152,7 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
     setState(() {
       _answers.clear();
       _index = 0;
-      _selected = null;
+      _loadCurrent();
     });
   }
 
@@ -127,9 +198,7 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
                   duration: const Duration(milliseconds: 250),
                   child: KeyedSubtree(
                     key: ValueKey(_index),
-                    child: _finished
-                        ? _buildResult()
-                        : _buildQuestion(_questions[_index]),
+                    child: _finished ? _buildResult() : _buildQuestion(_current),
                   ),
                 ),
               ),
@@ -148,7 +217,7 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
           for (int i = 0; i < _questions.length; i++)
             Expanded(
               child: Container(
-                margin: const EdgeInsets.symmetric(horizontal: 3),
+                margin: const EdgeInsets.symmetric(horizontal: 2),
                 height: 4,
                 decoration: BoxDecoration(
                   color: i <= _index ? Styles.purplePrimary : Styles.grayDark,
@@ -172,13 +241,20 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
   }
 
   Widget _buildQuestion(PlacementQuestion question) {
+    // O que vem depois de uma linha em branco no enunciado é código.
+    final parts = question.prompt.split('\n\n');
+    final text = parts.first;
+    final code = parts.skip(1).join('\n\n');
+
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(24, 32, 24, 24),
+      padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _buildTypeTag(question),
+          const SizedBox(height: 12),
           Text(
-            question.prompt,
+            text,
             style: GoogleFonts.poppins(
               color: Styles.whitePrimary,
               fontSize: 20,
@@ -186,29 +262,173 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 28),
-          for (int i = 0; i < question.options.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: _buildOption(question.options[i], i, filled: true),
-            ),
-          const SizedBox(height: 4),
-          _buildOption('Não sei', _dontKnow, filled: false),
+          if (code.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            _buildCodeBox(code),
+          ],
+          const SizedBox(height: 24),
+          ...switch (question.type) {
+            QuestionType.single => _buildSingle(question),
+            QuestionType.multiple => _buildMultiple(question),
+            QuestionType.open => _buildOpen(question),
+          },
         ],
       ),
     );
   }
 
-  Widget _buildOption(String label, int value, {required bool filled}) {
-    final selected = _selected == value;
+  Widget _buildTypeTag(PlacementQuestion question) {
+    final label = switch (question.type) {
+      QuestionType.single => 'Escolha uma opção',
+      QuestionType.multiple => 'Mais de uma resposta',
+      QuestionType.open => question.isCode ? 'Complete o código' : 'Resposta aberta',
+    };
 
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: const Color(0xFF32385E),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Text(
+        label,
+        style: GoogleFonts.poppins(
+          color: Styles.purpleLight,
+          fontSize: 11,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCodeBox(String code) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _codeBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: _lineColor),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Text(code, style: _codeStyle),
+      ),
+    );
+  }
+
+  List<Widget> _buildSingle(PlacementQuestion question) {
+    return [
+      for (int i = 0; i < question.options.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _buildOption(
+            question.options[i],
+            selected: _selected == i,
+            onTap: () => _chooseSingle(i),
+            filled: true,
+          ),
+        ),
+      const SizedBox(height: 4),
+      _buildOption(
+        'Não sei',
+        selected: _selected == _dontKnow,
+        onTap: () => _chooseSingle(_dontKnow),
+        filled: false,
+      ),
+    ];
+  }
+
+  List<Widget> _buildMultiple(PlacementQuestion question) {
+    return [
+      for (int i = 0; i < question.options.length; i++)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 12),
+          child: _buildOption(
+            question.options[i],
+            selected: _marked.contains(i),
+            onTap: () => _toggleMarked(i),
+            filled: true,
+            checkbox: true,
+          ),
+        ),
+      const SizedBox(height: 8),
+      GradientActionButton(
+        label: 'Confirmar',
+        onPressed: _marked.isEmpty || _busy ? null : _confirmMultiple,
+        showArrow: true,
+      ),
+      const SizedBox(height: 12),
+      _buildOption(
+        'Não sei',
+        selected: _selected == _dontKnow,
+        onTap: _answerDontKnow,
+        filled: false,
+      ),
+    ];
+  }
+
+  List<Widget> _buildOpen(PlacementQuestion question) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(14),
+      borderSide: const BorderSide(color: _lineColor),
+    );
+
+    return [
+      TextField(
+        controller: _textController,
+        style: question.isCode
+            ? _codeStyle.copyWith(fontSize: 15)
+            : GoogleFonts.poppins(color: Styles.whitePrimary, fontSize: 15),
+        cursorColor: Styles.purpleLight,
+        textInputAction: TextInputAction.done,
+        onSubmitted: (_) => _confirmOpen(),
+        autocorrect: !question.isCode,
+        enableSuggestions: !question.isCode,
+        decoration: InputDecoration(
+          hintText: question.placeholder ?? 'Digite sua resposta',
+          hintStyle: GoogleFonts.poppins(color: Styles.graySecondary, fontSize: 14),
+          filled: true,
+          fillColor: _fieldColor,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+          border: border,
+          enabledBorder: border,
+          focusedBorder: border.copyWith(
+            borderSide: const BorderSide(color: Styles.purpleLight, width: 1.5),
+          ),
+        ),
+      ),
+      const SizedBox(height: 16),
+      GradientActionButton(
+        label: 'Confirmar',
+        onPressed: _textController.text.trim().isEmpty || _busy ? null : _confirmOpen,
+        showArrow: true,
+      ),
+      const SizedBox(height: 12),
+      _buildOption(
+        'Não sei',
+        selected: _selected == _dontKnow,
+        onTap: _answerDontKnow,
+        filled: false,
+      ),
+    ];
+  }
+
+  Widget _buildOption(
+    String label, {
+    required bool selected,
+    required VoidCallback onTap,
+    required bool filled,
+    bool checkbox = false,
+  }) {
     return Semantics(
-      button: true,
+      button: !checkbox,
+      checked: checkbox ? selected : null,
       selected: selected,
       label: label,
       excludeSemantics: true,
       child: GestureDetector(
-        onTap: () => _choose(value),
+        onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
           width: double.infinity,
@@ -229,14 +449,30 @@ class _PlacementTestScreenState extends State<PlacementTestScreen> {
               width: 1.5,
             ),
           ),
-          child: Text(
-            label,
-            style: GoogleFonts.poppins(
-              color: filled ? Styles.whitePrimary : Styles.graySecondary,
-              fontSize: 14,
-              fontWeight: FontWeight.w400,
-              height: 1.4,
-            ),
+          child: Row(
+            children: [
+              if (checkbox) ...[
+                Icon(
+                  selected
+                      ? Icons.check_box_rounded
+                      : Icons.check_box_outline_blank_rounded,
+                  size: 22,
+                  color: Styles.whitePrimary,
+                ),
+                const SizedBox(width: 12),
+              ],
+              Expanded(
+                child: Text(
+                  label,
+                  style: GoogleFonts.poppins(
+                    color: filled ? Styles.whitePrimary : Styles.graySecondary,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w400,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
